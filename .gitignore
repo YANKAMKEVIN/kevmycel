@@ -1,0 +1,11 @@
+node_modules
+dist
+test-results
+playwright-report
+*.log
+.DS_Store
+art/out
+art/logs
+art/prompts
+captures-tmp
+cap

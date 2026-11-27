@@ -1,0 +1,113 @@
+.entete-panneau { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 12px; }
+.contenu h2 { font-size: 22px; }
+.contenu > div > h2 { margin-bottom: 10px; }
+.astuce { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); color: #cfe2dd; font-size: 14px; line-height: 1.5; }
+.vide, .solde, .detail { color: var(--doux); font-size: 14px; line-height: 1.5; }
+.solde { font-weight: 800; color: var(--texte); margin: 6px 0 12px; }
+
+/* Choix de quantité */
+.modes { display: flex; background: var(--carte); border: 1px solid var(--bord); border-radius: 12px; padding: 3px; }
+.mode { border: 0; background: transparent; padding: 6px 12px; border-radius: 9px; font-weight: 800; color: var(--doux); font-size: 13px; }
+.mode.actif { background: var(--accent); color: #06121a; }
+
+/* Étages du réseau */
+.liste-etages { display: grid; gap: 10px; }
+.etage { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 12px; border-radius: var(--rayon); background: var(--carte); border: 1px solid var(--bord); position: relative; overflow: hidden; }
+.etage::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); opacity: 0.6; }
+.etage.interdit { opacity: 0.45; filter: grayscale(0.7); }
+.etage .icone { width: 52px; height: 52px; padding: 9px; border-radius: 14px; color: var(--accent); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), #0a1222; border: 1px solid var(--bord); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent)); }
+.etage .icone svg { width: 100%; height: 100%; }
+.etage h3 { font-size: 17px; }
+.etage .lore { margin: 2px 0 6px; font-size: 12.5px; color: var(--doux); font-style: italic; line-height: 1.35; }
+.chiffres { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chiffres .prod { color: var(--accent); }
+.jauge { position: relative; height: 6px; margin-top: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); overflow: visible; }
+.jauge .remplissage { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent-fonce), var(--accent)); box-shadow: 0 0 8px var(--accent); transition: width 0.3s; }
+.jauge .palier { position: absolute; right: 0; top: 8px; font-size: 11px; color: var(--doux); }
+.etage .jauge { margin-bottom: 12px; }
+.etage .acheter { display: grid; justify-items: center; min-width: 104px; padding: 8px 12px; }
+.etage .acheter .nombre { font-size: 12px; color: var(--doux); }
+.etage .acheter .prix { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+/* Cartes génériques */
+.grille-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.carte { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: var(--rayon); background: var(--carte); border: 1px solid var(--bord); }
+.carte h3 { font-size: 16px; }
+.carte p { margin: 0; font-size: 13px; color: #b9c9d4; line-height: 1.45; }
+.carte .acheter { margin-top: auto; }
+.carte.abordable { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+
+/* Cartes de prestige */
+.carte-prestige { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 18px; margin-bottom: 18px; border-radius: 20px; border: 1px solid var(--bord); background: linear-gradient(135deg, rgba(180, 140, 255, 0.16), rgba(17, 27, 48, 0.9) 60%); }
+.carte-prestige.ambre { background: linear-gradient(135deg, rgba(255, 179, 71, 0.18), rgba(17, 27, 48, 0.9) 60%); }
+.carte-prestige.graine { background: linear-gradient(135deg, rgba(255, 241, 193, 0.18), rgba(17, 27, 48, 0.9) 60%); }
+.carte-prestige p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: #c4d3dd; }
+.prestige { padding: 14px 18px; border-radius: 14px; font-size: 16px; color: #0a0f1c; border: 0; min-width: 130px; }
+.prestige strong { display: block; font-family: var(--titre); font-size: 20px; }
+.prestige.spores { background: linear-gradient(180deg, #d4bcff, var(--violet)); box-shadow: 0 8px 30px -10px var(--violet); }
+.prestige.ambre { background: linear-gradient(180deg, #ffd59a, var(--ambre)); box-shadow: 0 8px 30px -10px var(--ambre); }
+.prestige.graine { background: linear-gradient(180deg, #ffffff, var(--or)); box-shadow: 0 8px 30px -10px var(--or); }
+
+/* Arbre des spores */
+.arbre { position: relative; width: 100%; max-width: 480px; margin: 0 auto; }
+.arbre .liens { position: absolute; inset: 0; width: 100%; height: 100%; }
+.arbre .liens path { fill: none; stroke: rgba(180, 140, 255, 0.18); stroke-width: 2.5; }
+.arbre .liens path.actif { stroke: var(--violet); filter: drop-shadow(0 0 4px var(--violet)); }
+.noeud { position: absolute; transform: translate(-50%, -50%); width: 17%; aspect-ratio: 1; border-radius: 50%; padding: 4px; display: grid; place-content: center; gap: 2px; text-align: center; background: #0d1528; border: 1.5px solid rgba(180, 140, 255, 0.25); color: var(--doux); font-size: 10px; line-height: 1.1; }
+.noeud .nom { font-weight: 800; }
+.noeud .cout { color: var(--violet); font-weight: 800; }
+.noeud.dispo { border-color: rgba(180, 140, 255, 0.6); color: var(--texte); }
+.noeud.abordable { box-shadow: 0 0 18px -2px var(--violet); animation: battre 1.8s ease-in-out infinite; }
+.noeud.acquis { background: radial-gradient(circle at 50% 35%, #cdb3ff, #6c49c2); color: #120a26; border-color: #e4d6ff; opacity: 1; }
+.noeud.acquis .cout { display: none; }
+@keyframes battre { 50% { box-shadow: 0 0 28px 2px var(--violet); } }
+
+/* Ambre et éternels */
+.liste-ambre { display: grid; gap: 10px; }
+.ligne-ambre { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--rayon); background: var(--carte); border: 1px solid var(--bord); }
+.ligne-ambre h3 { font-size: 16px; }
+.ligne-ambre p { margin: 3px 0 0; font-size: 13px; color: #b9c9d4; }
+.ligne-ambre .niveau { font-family: var(--corps); font-size: 12px; color: var(--ambre); font-weight: 800; }
+.ligne-ambre .acheter { min-width: 110px; }
+.ligne-ambre.max { opacity: 0.7; }
+.eternel.final { border-color: rgba(255, 241, 193, 0.5); background: linear-gradient(135deg, rgba(255, 241, 193, 0.12), var(--carte)); }
+.eternel.final h3 { color: var(--or); }
+
+/* Épreuves */
+.epreuve .objectif { color: var(--texte); font-weight: 700; }
+.epreuve .recompense { color: var(--ambre); }
+.epreuve .etat { color: var(--accent); font-weight: 800; min-height: 1em; }
+.epreuve.fini { border-color: rgba(95, 242, 200, 0.45); }
+.epreuve.actif { border-color: var(--rose); box-shadow: 0 0 24px -10px var(--rose); }
+
+/* Succès */
+.grille-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.badge { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px dashed var(--bord); opacity: 0.5; }
+.badge h3 { font-size: 14px; }
+.badge p { margin: 4px 0 0; font-size: 12px; color: var(--doux); }
+.badge.obtenu { opacity: 1; border-style: solid; border-color: rgba(255, 200, 90, 0.45); background: linear-gradient(135deg, rgba(255, 200, 90, 0.12), var(--carte)); }
+
+/* Options */
+.panneau-options section { margin: 16px 0; padding: 14px; border-radius: var(--rayon); background: var(--carte); border: 1px solid var(--bord); }
+.panneau-options h3 { font-size: 16px; margin-bottom: 8px; }
+.option { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-weight: 700; font-size: 14px; }
+.option input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent); }
+.seuil { width: 70px; padding: 6px; border-radius: 8px; border: 1px solid var(--bord); background: #0a1222; color: var(--texte); font: inherit; }
+.code { width: 100%; margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--bord); background: #0a1222; color: var(--texte); font-family: ui-monospace, monospace; font-size: 12px; resize: vertical; }
+.retour { color: var(--accent); font-weight: 700; font-size: 14px; min-height: 1em; }
+.boutons { justify-content: flex-start; }
+.modale .boutons { justify-content: flex-end; }
+.stats { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0; font-size: 14px; }
+.stats dt { color: var(--doux); }
+.stats dd { margin: 0; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.modale.fin .stats { max-width: 340px; margin: 16px auto 0; text-align: left; }
+.credits { color: var(--doux); font-size: 12px; text-align: center; }
+
+@media (max-width: 899px) {
+  .etage { grid-template-columns: 44px 1fr; }
+  .etage .icone { width: 44px; height: 44px; padding: 7px; }
+  .etage .lore { display: none; }
+  .etage .acheter { grid-column: 1 / -1; grid-template-columns: auto auto; justify-content: center; gap: 8px; }
+  .carte-prestige { grid-template-columns: 1fr; }
+  .noeud { font-size: 8.5px; width: 18%; }
+}
