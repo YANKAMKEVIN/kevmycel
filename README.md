@@ -28,22 +28,24 @@ Un joueur humain, qui ne joue pas en continu et qui optimise moins que le bot, m
 
 - **TypeScript strict**, modules séparés : `src/core` (moteur pur, sans DOM), `src/ui` (scène canvas et panneaux), `src/session.ts` (boucle à pas fixe de 0,1 s).
 - **Données du jeu** dans `src/core/donnees`, constantes d’équilibrage dans `src/core/equilibrage.ts`.
-- **Sauvegarde versionnée** : enveloppe avec numéro de version et empreinte FNV-1a, migrations successives, assainissement champ par champ, copie de secours automatique, export/import par code `KM1:…`. Sauvegarde toutes les 15 s et à la fermeture.
-- **Hors ligne** : rattrapage simulé en 2 000 pas maximum, automates compris.
-- **Performance mobile** : couches fixes de la scène pré-rendues hors écran, densité de pixels plafonnée à 1,5 sur téléphone, texte rafraîchi 8 fois par seconde seulement, particules plafonnées, `prefers-reduced-motion` respecté.
+- **Sauvegarde versionnée** : enveloppe avec numéro de version et empreinte FNV-1a, migrations successives, assainissement champ par champ, copie de secours automatique, export/import par code `KM1:…`. Sauvegarde toutes les 15 s, à la fermeture et juste après un rattrapage d’absence ; si le stockage est plein, la copie de secours est sacrifiée pour garder la partie, et le joueur est prévenu si la sauvegarde échoue.
+- **Hors ligne** : rattrapage simulé en 2 000 pas maximum, automates compris ; onglet caché = simulation en pause puis rattrapage au retour ; une horloge qui recule ne donne rien.
+- **Performance mobile** : couches fixes de la scène pré-rendues hors écran, aucune allocation par image (particules recyclées, dégradés en cache), densité de pixels plafonnée à 1,5 sur téléphone, texte rafraîchi 8 fois par seconde seulement, particules plafonnées, `prefers-reduced-motion` respecté.
 - **Direction artistique** : sous-bois de nuit en coupe, mycélium bioluminescent qui grandit à chaque achat et change de teinte à chaque couche (menthe, violet, ambre, or), ramure dorée de l’Arbre-Monde à la fin. Icônes vectorielles maison, polices Fraunces et Nunito embarquées, sons synthétisés en Web Audio.
 
 ## Qualité
 
 ```bash
 npm run typecheck   # types stricts
-npm run lint        # ESLint (fichiers de 450 lignes maximum)
-npm test            # 80 tests Vitest, dont la campagne complète du bot
-npm run bot         # la campagne seule : le bot joue jusqu’à l’éveil
-npm run e2e         # parcours Playwright sur mobile (Pixel 7) et ordinateur
+npm run lint        # ESLint (garde-fou : 400 lignes maximum par fichier)
+npm test            # 102 tests Vitest, dont les deux campagnes du bot
+npm run bot         # les campagnes seules : le bot joue jusqu’à l’éveil
+npm run e2e         # 20 parcours Playwright sur mobile (Pixel 7) et ordinateur (PORT=5555 pour changer de port)
 ```
 
-La **campagne** (`tests/campagne.test.ts`) fait jouer une partie entière au bot et bloque la CI si la durée de vie sort des bornes (fin entre 20 h et 40 h, première spore entre 8 et 25 min, etc.). Les parcours navigateur vont du titre à l’écran de fin, testent la sauvegarde, la copie de secours, l’absence, l’export/import et l’absence de débordement horizontal.
+La **campagne** (`tests/campagne.test.ts`) fait jouer une partie entière au bot et bloque la CI si la durée de vie sort des bornes (fin entre 20 h et 40 h, première spore entre 8 et 25 min, etc.). Une seconde campagne (`tests/campagne-absences.test.ts`) joue par séances de 2 h entrecoupées d’absences de 10 h, avec sauvegarde et rechargement à chaque pause : elle prouve que rien ne bloque et mesure la durée calendaire (environ 3,6 jours).
+
+Les parcours navigateur vont du titre à l’écran de fin (puis ouvrent les 8 écrans), testent la sauvegarde, la copie de secours, l’absence, l’export/import, l’onglet caché, un localStorage refusé, le tactile, la densité de pixels plafonnée et l’absence de débordement horizontal.
 
 La CI GitHub Actions enchaîne types, lint, tests, build, parcours navigateur, puis publie sur GitHub Pages.
 
