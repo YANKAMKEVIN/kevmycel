@@ -12,7 +12,7 @@ const DEBUT = new Date('2026-11-28T20:00:00Z').getTime();
 async function capture(page: Page, nom: string): Promise<void> {
   // Souris hors de l’interface : aucun survol ne change la capture.
   await page.mouse.move(0, 0);
-  await expect(page).toHaveScreenshot(`${nom}.png`, {
+  await expect.soft(page).toHaveScreenshot(`${nom}.png`, {
     mask: [page.locator('canvas')],
     animations: 'disabled',
     caret: 'hide',
@@ -61,7 +61,7 @@ test('captures de référence des écrans, du titre à la fin', async ({ page })
   const fin = page.getByRole('dialog', { name: 'L’Arbre-Monde s’éveille' });
   await expect(fin).toBeVisible();
   // La fenêtre de fin recouvre la scène : on la capture seule plutôt que sous le masque du canvas.
-  await expect(fin).toHaveScreenshot('08-fin.png', { animations: 'disabled', maxDiffPixelRatio: 0.01 });
+  await expect.soft(fin).toHaveScreenshot('08-fin.png', { animations: 'disabled', maxDiffPixelRatio: 0.01 });
   await page.getByRole('button', { name: 'Continuer à faire pousser' }).click();
   await page.clock.runFor(400);
   await onglet(page, 'succes');
