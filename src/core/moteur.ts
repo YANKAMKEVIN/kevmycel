@@ -27,13 +27,18 @@ export function avancer(e: EtatJeu, dt: number, b: Bilan = calculerBilan(e)): Ev
   }
   if (n > 0) gagner(e, n * dt);
   if (n > e.stats.meilleurNps) e.stats.meilleurNps = n;
+  compterTemps(e, dt, b, ev);
+  return ev;
+}
+
+/** Fait passer `dt` secondes sur les compteurs de temps et le cycle des lucioles. */
+export function compterTemps(e: EtatJeu, dt: number, b: Bilan, ev: Evenement[]): void {
   const s = e.stats;
   s.tempsJeu += dt;
   s.tempsRun += dt;
   s.tempsFloraison += dt;
   s.tempsRenouveau += dt;
   majLucioles(e, b, ev);
-  return ev;
 }
 
 function majLucioles(e: EtatJeu, b: Bilan, ev: Evenement[]): void {
