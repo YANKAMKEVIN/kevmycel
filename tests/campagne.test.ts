@@ -27,6 +27,8 @@ describe('campagne complète du bot', () => {
   const j = e.stats.jalons;
 
   it('va jusqu’à la fin : l’Arbre-Monde s’éveille', () => {
+    const h = (k: string) => `${((j[k] ?? 0) / H).toFixed(2)} h`;
+    process.stdout.write(`\n  [bot] spore ${h('sporulation')} · floraison ${h('floraison')} · renouveau ${h('renouveau')} · éveil ${h('eveil')}\n`);
     expect(e.fini).toBe(true);
     expect(e.defisFinis).toHaveLength(DEFIS.length);
   });

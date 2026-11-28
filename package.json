@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "bot": "vitest run tests/campagne.test.ts",
+    "bot": "vitest run tests/campagne.test.ts tests/campagne-absences.test.ts",
     "e2e": "playwright test --trace off",
     "ci": "npm run typecheck && npm run lint && npm run test && vite build && npm run e2e"
   },
