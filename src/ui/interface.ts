@@ -36,6 +36,7 @@ export class Interface {
   private puces = new Map<string, { el: HTMLElement; val: HTMLElement }>();
   private luciole: HTMLButtonElement;
   private champignon: HTMLButtonElement;
+  private posChampignon = { x: -1, y: -1, r: -1 };
   private bandeau = h('div', { class: 'bandeau cache' });
   private bonus = h('div', { class: 'bonus cache' });
   private app: HTMLElement;
@@ -146,17 +147,27 @@ export class Interface {
   image(dt: number, maintenant: number): void {
     const e = this.s.e;
     const couche = e.renouveaux > 0 ? 3 : e.floraisons > 0 ? 2 : e.sporulations > 0 ? 1 : 0;
-    this.scene.etat = {
-      achetes: e.achetes.reduce((a, b) => a + b, 0),
-      etages: e.achetes.filter((n) => n > 0).length,
-      couche,
-      effets: e.options.effets,
-      luciole: e.luciole.visibleJusqua > e.stats.tempsJeu,
-      fini: e.fini,
-    };
+    // Mise à jour sur place : aucune allocation par image.
+    const et = this.scene.etat;
+    let achetes = 0;
+    let etages = 0;
+    for (const n of e.achetes) {
+      achetes += n;
+      if (n > 0) etages++;
+    }
+    et.achetes = achetes;
+    et.etages = etages;
+    et.couche = couche;
+    et.effets = e.options.effets;
+    et.luciole = e.luciole.visibleJusqua > e.stats.tempsJeu;
+    et.fini = e.fini;
     this.scene.dessiner(dt);
+    // Le bouton ne bouge qu’au redimensionnement : on n’écrit le style que s’il a changé.
     const ch = this.scene.champignon;
-    this.champignon.style.cssText = `left:${ch.x - ch.r}px;top:${ch.y - ch.r * 0.9}px;width:${ch.r * 2}px;height:${ch.r * 2}px`;
+    if (ch.x !== this.posChampignon.x || ch.y !== this.posChampignon.y || ch.r !== this.posChampignon.r) {
+      Object.assign(this.posChampignon, ch);
+      this.champignon.style.cssText = `left:${ch.x - ch.r}px;top:${ch.y - ch.r * 0.9}px;width:${ch.r * 2}px;height:${ch.r * 2}px`;
+    }
     if (maintenant - this.dernierMaj > 125) {
       this.dernierMaj = maintenant;
       this.majLegere();
