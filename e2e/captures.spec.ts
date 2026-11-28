@@ -10,6 +10,8 @@ import { expect, type Page, test } from '@playwright/test';
 const DEBUT = new Date('2026-11-28T20:00:00Z').getTime();
 
 async function capture(page: Page, nom: string): Promise<void> {
+  // Souris hors de l’interface : aucun survol ne change la capture.
+  await page.mouse.move(0, 0);
   await expect(page).toHaveScreenshot(`${nom}.png`, {
     mask: [page.locator('canvas')],
     animations: 'disabled',
@@ -38,7 +40,7 @@ test('captures de référence des écrans, du titre à la fin', async ({ page })
   await page.getByTestId('entrer').click();
   await page.clock.runFor(800);
   await expect(page.locator('.titre')).toHaveCount(0);
-  for (let i = 0; i < 12; i++) await page.getByTestId('champignon').click();
+  // Pas de clic sur le champignon : sa position dépend du moment où la scène se dimensionne.
   await page.getByTestId('acheter-0').click();
   await page.clock.runFor(400);
   await capture(page, '02-debut');
