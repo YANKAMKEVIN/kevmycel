@@ -4,7 +4,7 @@ import {
   assainir, charger, CLE, CLE_SECOURS, deserialiser, empreinte, exporter, importer, migrer, sauvegarder, serialiser,
 } from '../src/core/sauvegarde';
 import { jouer } from '../src/core/bot';
-import { StockageMemoire } from './aides';
+import { StockageMemoire, StockageQuota } from './aides';
 
 function partieAvancee() {
   const e = nouvelEtat(1000, 7);
@@ -58,6 +58,49 @@ describe('sauvegarde', () => {
     const casse = { getItem: () => { throw new Error('interdit'); }, setItem: () => { throw new Error('plein'); }, removeItem: () => undefined };
     expect(charger(casse)).toBeNull();
     expect(sauvegarder(casse, nouvelEtat(0))).toBe(false);
+  });
+  it('stockage plein : sacrifie la copie de secours pour garder la partie à jour', () => {
+    const e = partieAvancee();
+    const taille = serialiser(e, 0).length;
+    const st = new StockageQuota(Math.floor(taille * 1.6));
+    expect(sauvegarder(st, e, 0)).toBe(true);
+    e.nutriments = 4242;
+    expect(sauvegarder(st, e, 1000)).toBe(true);
+    expect(charger(st)?.etat.nutriments).toBe(4242);
+    expect(st.getItem(CLE_SECOURS)).toBeNull();
+  });
+  it('stockage plein après écriture du secours : la principale passe en retirant le secours', () => {
+    const petit = nouvelEtat(0);
+    const grand = partieAvancee();
+    const tp = serialiser(petit, 0).length;
+    const tg = serialiser(grand, 0).length;
+    const st = new StockageQuota(tg + Math.floor(tp / 2));
+    expect(sauvegarder(st, petit, 0)).toBe(true);
+    expect(sauvegarder(st, grand, 0)).toBe(true);
+    expect(charger(st)?.etat.stats.tempsJeu).toBe(grand.stats.tempsJeu);
+    expect(st.getItem(CLE_SECOURS)).toBeNull();
+  });
+  it('stockage trop petit même pour une sauvegarde : échoue proprement sans rien perdre', () => {
+    const st = new StockageQuota(10);
+    expect(sauvegarder(st, nouvelEtat(0))).toBe(false);
+    expect(charger(st)).toBeNull();
+  });
+  it('lecture refusée mais écriture possible : la sauvegarde passe quand même', () => {
+    const st = new StockageMemoire();
+    const lectureInterdite = { getItem: () => { throw new Error('SecurityError'); }, setItem: st.setItem.bind(st), removeItem: st.removeItem.bind(st) };
+    expect(sauvegarder(lectureInterdite, nouvelEtat(0))).toBe(true);
+    expect(st.getItem(CLE)).not.toBeNull();
+  });
+  it('JSON valide mais d’un autre type (tableau, nombre, chaîne) : ignoré', () => {
+    for (const t of ['[]', '42', '"texte"', 'null', 'true', '{"donnees":null,"somme":"x"}']) expect(deserialiser(t), t).toBeNull();
+  });
+  it('enveloppe valide mais données absurdes : repli sur un état sain', () => {
+    const donnees = { nutriments: -1, quantites: 'non', stats: 5, luciole: [], options: null };
+    const texte = JSON.stringify({ v: 1, t: 0, somme: empreinte(JSON.stringify(donnees)), donnees });
+    const e = deserialiser(texte, 0);
+    expect(e).not.toBeNull();
+    expect(e?.nutriments).toBe(0);
+    expect(e?.quantites.every((q) => q === 0)).toBe(true);
   });
   it('assainit des données hostiles ou absurdes', () => {
     const e = assainir({

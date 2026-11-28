@@ -125,12 +125,32 @@ export function deserialiser(texte: string | null, maintenant = Date.now()): Eta
   }
 }
 
-/** Écrit la sauvegarde ; l’ancienne version valide devient la sauvegarde de secours. */
+/**
+ * Écrit la sauvegarde ; l’ancienne version valide devient la sauvegarde de secours.
+ * Si le stockage est plein, la copie de secours est sacrifiée pour garder la partie à jour.
+ */
 export function sauvegarder(st: Stockage, e: EtatJeu, maintenant = Date.now()): boolean {
+  let texte: string;
+  try {
+    texte = serialiser(e, maintenant);
+  } catch {
+    return false;
+  }
   try {
     const precedente = st.getItem(CLE);
     if (precedente && deserialiser(precedente)) st.setItem(CLE_SECOURS, precedente);
-    st.setItem(CLE, serialiser(e, maintenant));
+  } catch {
+    /* secours impossible (stockage plein ou refusé) : la principale passe d’abord */
+  }
+  try {
+    st.setItem(CLE, texte);
+    return true;
+  } catch {
+    /* plein : on retente sans la copie de secours */
+  }
+  try {
+    st.removeItem(CLE_SECOURS);
+    st.setItem(CLE, texte);
     return true;
   } catch {
     return false;
