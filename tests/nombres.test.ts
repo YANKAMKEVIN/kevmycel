@@ -23,6 +23,27 @@ describe('formatage', () => {
     expect(formater(Infinity)).toBe('∞');
     expect(formater(NaN)).toBe('0');
     expect(formater(-1500)).toBe('-1,50 k');
+    expect(formater(-Infinity)).toBe('-∞');
+    expect(formater(Number.MAX_VALUE)).toBe('1,79e308');
+  });
+  it('juste sous une puissance de 10, garde le bon palier', () => {
+    expect(formater(999_999.9999999999)).toBe('999,9 k');
+    expect(formater(999_999.9999999999, 'scientifique')).toBe('9,99e5');
+    expect(formater(1e21 - 1)).toMatch(/ Td$|^999,9 Tn$/);
+  });
+  it('jamais NaN ni chaîne vide sur toute la plage des doubles', () => {
+    for (let exp = -10; exp <= 308; exp++) {
+      for (const m of [1, 1.5, 9.999999999999]) {
+        const n = m * 10 ** exp;
+        if (!Number.isFinite(n)) continue;
+        for (const notation of ['suffixes', 'scientifique'] as const) {
+          const t = formater(n, notation);
+          expect(t, `${n}`).not.toMatch(/NaN|undefined|Infinity/);
+          expect(t.length).toBeGreaterThan(0);
+          expect(t.startsWith('0,') && n >= 1, `${n} → ${t}`).toBe(false);
+        }
+      }
+    }
   });
   it('n’arrondit jamais vers le haut (on ne promet pas ce qu’on n’a pas)', () => {
     expect(formater(1999)).toBe('1,99 k');

@@ -48,6 +48,13 @@ test('parcours complet jusqu’à l’éveil de l’Arbre-Monde', async ({ page 
   await expect(page.getByRole('dialog', { name: 'L’Arbre-Monde s’éveille' })).toBeVisible();
   await page.getByRole('button', { name: 'Continuer à faire pousser' }).click();
   expect(await page.evaluate(() => window.__kevmycel.session.e.fini)).toBe(true);
+  // Fin de partie : tous les écrans sont débloqués, aucun ne déborde (y compris sur téléphone).
+  for (const onglet of ['reseau', 'savoirs', 'spores', 'floraison', 'epreuves', 'renouveau', 'succes', 'options']) {
+    await page.locator(`[data-onglet=${onglet}]`).click();
+    await expect(page.locator(`[data-onglet=${onglet}]`)).toHaveAttribute('aria-current', 'page');
+    const deborde = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(deborde, onglet).toBe(false);
+  }
 });
 
 test('première sporulation par l’interface, avec confirmation', async ({ page }) => {
@@ -130,4 +137,52 @@ test('mise en page sans débordement horizontal', async ({ page }) => {
     const deborde = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     expect(deborde, onglet).toBe(false);
   }
+});
+
+test('onglet caché : le jeu se met en pause puis rattrape l’absence au retour', async ({ page }) => {
+  await ouvrir(page);
+  await page.evaluate(() => window.__kevmycel.bot(0.5));
+  const temps = () => page.evaluate(() => (window.__kevmycel.session.e as unknown as { stats: { tempsJeu: number } }).stats.tempsJeu);
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  const avant = await temps();
+  await page.waitForTimeout(1000);
+  expect(await temps()).toBe(avant);
+  // Retour deux heures plus tard (horloge avancée).
+  await page.evaluate(() => {
+    const vrai = Date.now.bind(Date);
+    Date.now = () => vrai() + 2 * 3600 * 1000;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(page.getByRole('dialog', { name: 'Pendant ton absence' })).toBeVisible();
+  expect(await temps()).toBeGreaterThan(avant + 3000);
+});
+
+test('stockage refusé par le navigateur : la partie démarre et le joueur est prévenu', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { configurable: true, get: () => { throw new DOMException('refusé', 'SecurityError'); } });
+  });
+  await ouvrir(page);
+  await expect(page.locator('.toast.alerte')).toContainText('refuse la sauvegarde');
+  await page.getByTestId('acheter-0').click();
+  await expect(page.locator('.etage.tier-0 .possedes')).toContainText('1');
+});
+
+test('tactile et performance : toucher le champignon, densité de pixels plafonnée', async ({ page, hasTouch, isMobile }) => {
+  await ouvrir(page);
+  const champignon = page.getByTestId('champignon');
+  for (let i = 0; i < 40; i++) {
+    if (hasTouch) await champignon.tap();
+    else await champignon.click();
+  }
+  expect(await page.evaluate(() => window.__kevmycel.session.e.nutriments)).toBeGreaterThan(10);
+  const { ratio, dpr } = await page.evaluate(() => {
+    const c = document.querySelector('canvas') as HTMLCanvasElement;
+    return { ratio: c.width / c.getBoundingClientRect().width, dpr: window.devicePixelRatio };
+  });
+  expect(ratio).toBeLessThanOrEqual(isMobile ? 1.51 : 2.01);
+  if (isMobile) expect(dpr).toBeGreaterThan(1.5);
 });
