@@ -29,8 +29,9 @@ Un joueur humain, qui ne joue pas en continu et qui optimise moins que le bot, m
 - **TypeScript strict**, modules séparés : `src/core` (moteur pur, sans DOM), `src/ui` (scène canvas et panneaux), `src/session.ts` (boucle à pas fixe de 0,1 s).
 - **Données du jeu** dans `src/core/donnees`, constantes d’équilibrage dans `src/core/equilibrage.ts`.
 - **Sauvegarde versionnée** : enveloppe avec numéro de version et empreinte FNV-1a, migrations successives, assainissement champ par champ, copie de secours automatique, export/import par code `KM1:…`. Sauvegarde toutes les 15 s, à la fermeture et juste après un rattrapage d’absence ; si le stockage est plein, la copie de secours est sacrifiée pour garder la partie, et le joueur est prévenu si la sauvegarde échoue.
-- **Hors ligne** : rattrapage simulé en 2 000 pas maximum, automates compris ; onglet caché = simulation en pause puis rattrapage au retour ; une horloge qui recule ne donne rien.
-- **Performance mobile** : couches fixes de la scène pré-rendues hors écran, aucune allocation par image (particules recyclées, dégradés en cache), densité de pixels plafonnée à 1,5 sur téléphone, texte rafraîchi 8 fois par seconde seulement, particules plafonnées, `prefers-reduced-motion` respecté.
+- **Hors ligne** : rattrapage par paliers (2 000 au plus) : sur chaque palier, la cascade d’étages est résolue exactement (solution polynomiale, nutriments intégrés par Gauss-Legendre), puis les automates achètent. Le résultat est comparé dans les tests à une simulation pas à pas de 0,1 s (écart < 2 % sur une heure avec automates, < 0,1 % sans) ; `npx tsx outils/rattrapage.ts` montre l’écart à plusieurs moments de la partie. Onglet caché = simulation en pause puis rattrapage au retour ; une horloge qui recule ne donne rien.
+- **Générosité hors ligne** (choix d’équilibrage, à confirmer par Kevin) : 6 h à 50 % au départ, jusqu’à 30 h à 100 % avec les bienfaits ; automates actifs pendant l’absence. L’ancien rattrapage (pas d’Euler de 54 s) sous-estimait la cascade ; avec le calcul exact, la campagne à 2 h de jeu par jour finit en 2,6 jours calendaires au lieu de 3,6. Le taux lui-même n’a pas changé.
+- **Performance mobile** : couches fixes de la scène pré-rendues hors écran, fils du réseau tracés depuis des `Path2D` construits au redimensionnement, allocations minimales par image (particules recyclées, dégradés en cache), densité de pixels plafonnée à 1,5 sur téléphone, texte rafraîchi 8 fois par seconde seulement, particules plafonnées, `prefers-reduced-motion` respecté.
 - **Direction artistique** : sous-bois de nuit en coupe, mycélium bioluminescent qui grandit à chaque achat et change de teinte à chaque couche (menthe, violet, ambre, or), ramure dorée de l’Arbre-Monde à la fin. Icônes vectorielles maison, polices Fraunces et Nunito embarquées, sons synthétisés en Web Audio.
 
 ## Qualité
@@ -38,14 +39,18 @@ Un joueur humain, qui ne joue pas en continu et qui optimise moins que le bot, m
 ```bash
 npm run typecheck   # types stricts
 npm run lint        # ESLint (garde-fou : 400 lignes maximum par fichier)
-npm test            # 102 tests Vitest, dont les deux campagnes du bot
+npm test            # 111 tests Vitest, dont les deux campagnes du bot et le rattrapage contre la simulation pas à pas
 npm run bot         # les campagnes seules : le bot joue jusqu’à l’éveil
-npm run e2e         # 20 parcours Playwright sur mobile (Pixel 7) et ordinateur (PORT=5555 pour changer de port)
+npm run e2e         # 24 parcours Playwright sur mobile (Pixel 7) et ordinateur (PORT=5555 pour changer de port)
 ```
 
-La **campagne** (`tests/campagne.test.ts`) fait jouer une partie entière au bot et bloque la CI si la durée de vie sort des bornes (fin entre 20 h et 40 h, première spore entre 8 et 25 min, etc.). Une seconde campagne (`tests/campagne-absences.test.ts`) joue par séances de 2 h entrecoupées d’absences de 10 h, avec sauvegarde et rechargement à chaque pause : elle prouve que rien ne bloque et mesure la durée calendaire (environ 3,6 jours).
+La **campagne** (`tests/campagne.test.ts`) fait jouer une partie entière au bot et bloque la CI si la durée de vie sort des bornes (fin entre 20 h et 40 h, première spore entre 8 et 25 min, etc.). Une seconde campagne (`tests/campagne-absences.test.ts`) joue par séances de 2 h entrecoupées d’absences de 10 h, avec sauvegarde et rechargement à chaque pause : elle prouve que rien ne bloque et mesure la durée calendaire (environ 2,6 jours).
 
 Les parcours navigateur vont du titre à l’écran de fin (puis ouvrent les 8 écrans), testent la sauvegarde, la copie de secours, l’absence, l’export/import, l’onglet caché, un localStorage refusé, le tactile, la densité de pixels plafonnée et l’absence de débordement horizontal.
+
+**Captures de référence** (`e2e/captures.spec.ts`) : 10 écrans par profil, horloge du navigateur figée, scène animée masquée, comparés à `e2e/captures.spec.ts-snapshots` (tolérance 1 %). Après un changement visuel voulu : `npx playwright test e2e/captures.spec.ts --update-snapshots`.
+
+**Mesure de performance** (`e2e/perf.spec.ts`) : en fin de partie, sur 4 s, processeur ralenti 4 fois sur le profil mobile ; elle note images par seconde, temps de calcul par image, occupation, allocations et croissance de la mémoire (ligne `[perf]` du journal, `perf.json` joint au rapport) et bloque si le calcul par image, les allocations ou la mémoire dérapent. Sans carte graphique, Chromium dessine au processeur : ce n’est pas une mesure sur un vrai téléphone.
 
 La CI GitHub Actions enchaîne types, lint, tests, build, parcours navigateur, puis publie sur GitHub Pages.
 
