@@ -6,7 +6,6 @@ import '@fontsource/nunito/800.css';
 import './styles/base.css';
 import './styles/panneaux.css';
 import { jouer, nouvelleMemoire } from './core/bot';
-import { rattraper } from './core/horsligne';
 import type { Stockage } from './core/sauvegarde';
 import { Session } from './session';
 import { h } from './ui/dom';
@@ -25,7 +24,8 @@ function stockageSur(): Stockage | null {
 
 const racine = document.getElementById('app');
 if (!racine) throw new Error('#app introuvable');
-const session = new Session(stockageSur());
+const stockage = stockageSur();
+const session = new Session(stockage);
 const ui = new Interface(racine, session);
 
 // Écran titre
@@ -42,37 +42,34 @@ function entrer(): void {
   window.setTimeout(() => titre.remove(), 600);
   if (session.absence && session.absence.gain > 0) ui.modales.absence(session.absence, session.e);
   session.absence = null;
+  if (!stockage) ui.notifier('Ce navigateur refuse la sauvegarde : ta forêt ne sera pas conservée après fermeture.', 'alerte');
 }
+session.surEchecSauvegarde = () => ui.notifier('Sauvegarde impossible (stockage plein ou refusé). Exporte ta partie depuis les options.', 'alerte');
 
 // Boucle principale
 let precedent = performance.now();
 function boucle(t: number): void {
   const dt = Math.min(0.25, (t - precedent) / 1000);
   precedent = t;
-  session.avancer(dt);
-  ui.image(dt, t);
+  // Onglet caché : aucune simulation ni dessin ; le temps manquant est rattrapé par reprendre().
+  if (!document.hidden) {
+    session.avancer(dt);
+    ui.image(dt, t);
+  }
   requestAnimationFrame(boucle);
 }
 requestAnimationFrame(boucle);
 
-// Retour après une absence (onglet en arrière-plan, téléphone en veille)
-let cache = 0;
+// Retour après une absence (onglet en arrière-plan, téléphone en veille).
+// La boucle s’arrête d’elle-même (requestAnimationFrame ne tourne pas onglet caché).
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    cache = Date.now();
-    session.sauver();
+    session.cacher();
     return;
   }
-  const ecart = (Date.now() - cache) / 1000;
   precedent = performance.now();
-  if (cache && ecart > 60) {
-    const r = rattraper(session.e, ecart);
-    session.rafraichir();
-    if (r.gain > 0) ui.modales.absence(r, session.e);
-  } else if (cache && ecart > 0) {
-    for (let i = 0; i < Math.ceil(ecart / 5); i++) session.avancer(Math.min(5, ecart - i * 5));
-  }
-  cache = 0;
+  const r = session.reprendre();
+  if (r && r.gain > 0) ui.modales.absence(r, session.e);
 });
 window.addEventListener('pagehide', () => session.sauver());
 
