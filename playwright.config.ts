@@ -11,7 +11,14 @@ export default defineConfig({
   workers: 1,
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: `http://localhost:${PORT}`, trace: 'off', actionTimeout: 8_000 },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: 'off',
+    actionTimeout: 8_000,
+    // Rendu du texte identique d’une machine Linux à l’autre (captures de référence) :
+    // sans lissage par « hinting », que la configuration des polices du système impose sinon.
+    launchOptions: { args: ['--font-render-hinting=none'] },
+  },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
     { name: 'ordinateur', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },

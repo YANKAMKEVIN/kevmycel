@@ -33,6 +33,9 @@ export class Scene {
   private fond: HTMLCanvasElement = document.createElement('canvas');
   private d: Dimensions = { l: 0, hauteur: 0, sol: 0, cx: 0, dpr: 1 };
   private segments: Segment[] = [];
+  /** Tracés des fils et de leur reflet (Arbre-Monde), construits au redimensionnement seulement. */
+  private chemins: Path2D[] = [];
+  private cheminsArbre: Path2D[] = [];
   /** Réserve de particules : les mortes sont recyclées au lieu d’être ré-allouées. */
   private particules: Particule[] = [];
   private nbParticules = 0;
@@ -78,6 +81,7 @@ export class Scene {
     this.cache = null;
     this.chapeaux.clear();
     this.segments = genererReseau(d);
+    this.construireChemins();
     prerendreFond(this.fond, d);
   }
 
@@ -131,11 +135,12 @@ export class Scene {
       if (!s) break;
       const souffle = 0.55 + 0.35 * Math.sin(this.t * 1.3 + i * 0.37);
       c.globalAlpha = 0.18 * souffle + 0.12;
+      const chemin = this.chemins[i] as Path2D;
       c.lineWidth = s.larg * 2.6;
-      this.trait(c, s);
+      c.stroke(chemin);
       c.globalAlpha = 0.5 + 0.4 * souffle;
       c.lineWidth = s.larg * 0.8;
-      this.trait(c, s);
+      c.stroke(chemin);
     }
     // Influx lumineux qui parcourent les fils
     if (this.etat.effets) {
@@ -158,8 +163,6 @@ export class Scene {
 
   /** Le reflet du réseau au-dessus du sol : la ramure dorée de l’Arbre-Monde. */
   private dessinerArbreMonde(c: CanvasRenderingContext2D): void {
-    const sol = this.d.sol;
-    const k = (sol * 0.92) / Math.max(1, this.d.hauteur - sol);
     c.save();
     c.globalCompositeOperation = 'lighter';
     c.strokeStyle = '#ffe3a1';
@@ -168,19 +171,27 @@ export class Scene {
       const s = this.segments[i] as Segment;
       c.globalAlpha = 0.12 + 0.1 * Math.sin(this.t * 0.8 + i * 0.21);
       c.lineWidth = s.larg * 2.4 + 1;
-      c.beginPath();
-      c.moveTo(s.x1, sol - (s.y1 - sol) * k);
-      c.quadraticCurveTo(s.cx, sol - (s.cy - sol) * k, s.x2, sol - (s.y2 - sol) * k);
-      c.stroke();
+      c.stroke(this.cheminsArbre[i] as Path2D);
     }
     c.restore();
   }
 
-  private trait(c: CanvasRenderingContext2D, s: Segment): void {
-    c.beginPath();
-    c.moveTo(s.x1, s.y1);
-    c.quadraticCurveTo(s.cx, s.cy, s.x2, s.y2);
-    c.stroke();
+  /** Un Path2D par fil : la boucle d’image ne repasse plus les coordonnées au canvas. */
+  private construireChemins(): void {
+    const sol = this.d.sol;
+    const k = (sol * 0.92) / Math.max(1, this.d.hauteur - sol);
+    this.chemins = this.segments.map((s) => {
+      const p = new Path2D();
+      p.moveTo(s.x1, s.y1);
+      p.quadraticCurveTo(s.cx, s.cy, s.x2, s.y2);
+      return p;
+    });
+    this.cheminsArbre = this.segments.map((s) => {
+      const p = new Path2D();
+      p.moveTo(s.x1, sol - (s.y1 - sol) * k);
+      p.quadraticCurveTo(s.cx, sol - (s.cy - sol) * k, s.x2, sol - (s.y2 - sol) * k);
+      return p;
+    });
   }
 
   /** Dégradés du halo et du pied : ne dépendent que de la taille et de la teinte, donc mis en cache. */

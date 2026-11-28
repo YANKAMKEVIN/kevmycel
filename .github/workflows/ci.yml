@@ -47,7 +47,9 @@ jobs:
         if: failure()
         with:
           name: rapport-playwright
-          path: playwright-report
+          path: |
+            playwright-report
+            test-results
 
   deploiement:
     name: Publication sur GitHub Pages
