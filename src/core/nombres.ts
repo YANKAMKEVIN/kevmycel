@@ -10,13 +10,16 @@ function arrondi(v: number, chiffres: number): string {
 
 /** Formate un nombre de ressource : 1 234 ; 12,3 M ; 4,56e78. */
 export function formater(n: number, notation: Notation = 'suffixes'): string {
-  if (!Number.isFinite(n)) return n > 0 ? '∞' : '0';
+  if (Number.isNaN(n)) return '0';
+  if (!Number.isFinite(n)) return n > 0 ? '∞' : '-∞';
   if (n < 0) return '-' + formater(-n, notation);
   if (n < 1000) {
     if (n < 10 && n % 1 !== 0) return arrondi(n, n < 1 ? 2 : 1);
     return arrondi(Math.floor(n), 0);
   }
-  const exp = Math.floor(Math.log10(n));
+  let exp = Math.floor(Math.log10(n));
+  // log10 arrondit vers le haut juste sous une puissance de 10 (999 999,999… donnerait « 0,99 M »).
+  if (10 ** exp > n) exp--;
   const palier = Math.floor(exp / 3);
   if (notation === 'suffixes' && palier < SUFFIXES.length) {
     const v = n / 10 ** (palier * 3);
