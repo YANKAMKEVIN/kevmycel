@@ -39,19 +39,21 @@ Un joueur humain, qui ne joue pas en continu et qui optimise moins que le bot, m
 ```bash
 npm run typecheck   # types stricts
 npm run lint        # ESLint (garde-fou : 400 lignes maximum par fichier)
-npm test            # 111 tests Vitest, dont les deux campagnes du bot et le rattrapage contre la simulation pas à pas
+npm test            # 114 tests Vitest, dont les deux campagnes du bot et le rattrapage contre la simulation pas à pas
 npm run bot         # les campagnes seules : le bot joue jusqu’à l’éveil
-npm run e2e         # 24 parcours Playwright sur mobile (Pixel 7) et ordinateur (PORT=5555 pour changer de port)
+npm run e2e         # 42 parcours Playwright sur mobile (Pixel 7) et ordinateur (PORT=5555 pour changer de port)
 ```
 
 La **campagne** (`tests/campagne.test.ts`) fait jouer une partie entière au bot et bloque la CI si la durée de vie sort des bornes (fin entre 20 h et 40 h, première spore entre 8 et 25 min, etc.). Une seconde campagne (`tests/campagne-absences.test.ts`) joue par séances de 2 h entrecoupées d’absences de 10 h, avec sauvegarde et rechargement à chaque pause : elle prouve que rien ne bloque et mesure la durée calendaire (environ 2,6 jours).
 
-Les parcours navigateur vont du titre à l’écran de fin (puis ouvrent les 8 écrans), testent la sauvegarde, la copie de secours, l’absence, l’export/import, l’onglet caché, un localStorage refusé, le tactile, la densité de pixels plafonnée et l’absence de débordement horizontal.
+Les parcours navigateur vont du titre à l’écran de fin (puis ouvrent les 8 écrans), testent la sauvegarde, la copie de secours, une partie venue d’une version plus récente (jamais écrasée), l’absence, l’export/import, l’onglet caché, un localStorage refusé, le tactile, la densité de pixels plafonnée et l’absence de débordement horizontal.
+
+**Clavier et doigt** (`e2e/clavier-tactile.spec.ts`) : Entrée sur l’écran titre, une pulsation par appui (une touche maintenue ne clique pas toute seule), Échap ferme les fenêtres et Tab reste piégé dedans, le focus revient au bouton d’origine, boutons d’achat annoncés au lecteur d’écran, et toute cible fait au moins 44 px sur téléphone.
 
 **Captures de référence** (`e2e/captures.spec.ts`) : 10 écrans par profil, horloge du navigateur figée, scène animée masquée, comparés à `e2e/captures.spec.ts-snapshots` (tolérance 1 %). Après un changement visuel voulu : `npx playwright test e2e/captures.spec.ts --update-snapshots`.
 
 **Mesure de performance** (`e2e/perf.spec.ts`) : en fin de partie, sur 4 s, processeur ralenti 4 fois sur le profil mobile ; elle note images par seconde, temps de calcul par image, occupation, allocations et croissance de la mémoire (ligne `[perf]` du journal, `perf.json` joint au rapport) et bloque si le calcul par image, les allocations ou la mémoire dérapent. Sans carte graphique, Chromium dessine au processeur : ce n’est pas une mesure sur un vrai téléphone.
 
-La CI GitHub Actions enchaîne types, lint, tests, build, parcours navigateur, puis publie sur GitHub Pages.
+La CI GitHub Actions enchaîne types, lint, tests, build, parcours navigateur, puis publie sur GitHub Pages ; elle se relance entièrement à la main (« Run workflow ») si une publication échoue.
 
 `outils/` contient les scripts d’équilibrage (`npx tsx outils/grille.ts`) et de captures (`node outils/captures.mjs`).
