@@ -139,6 +139,32 @@ test('mise en page sans débordement horizontal', async ({ page }) => {
   }
 });
 
+for (const [nom, taille] of [['petit téléphone', { width: 320, height: 568 }], ['téléphone moyen', { width: 360, height: 640 }], ['téléphone couché', { width: 863, height: 360 }]] as const) {
+  test(`${nom} : rien ne sort du cadre et le panneau reste lisible`, async ({ page }) => {
+    await page.setViewportSize(taille);
+    await ouvrir(page);
+    // Fin de partie : les quatre réserves et les plus grands nombres sont affichés.
+    await page.evaluate(() => window.__kevmycel.bot(30));
+    await page.keyboard.press('Escape');
+    // Les réserves les plus larges à l’écran (« 888,8 Qn ») : la mesure ne dépend pas du hasard de la partie.
+    await page.evaluate(() => {
+      const e = window.__kevmycel.session.e as unknown as Record<string, number>;
+      e['spores'] = 8.888e17;
+      e['ambre'] = 8.888e17;
+      e['graines'] = 888.8;
+    });
+    for (const onglet of ['reseau', 'spores', 'epreuves', 'renouveau', 'options']) {
+      await page.locator(`[data-onglet=${onglet}]`).click();
+      // L’écran est coupé (overflow caché) : on mesure les blocs eux-mêmes, pas le défilement de la page.
+      const largeurs = await page.evaluate(() => [...document.querySelectorAll('.app, .barre, .barre > *, .jeu, .contenu, .contenu > * > *')]
+        .filter((el) => (el as HTMLElement).offsetParent !== null).map((el) => Math.round(el.getBoundingClientRect().right)));
+      for (const l of largeurs) expect(l, onglet).toBeLessThanOrEqual(taille.width);
+      const hauteur = await page.locator('.contenu').evaluate((el) => el.getBoundingClientRect().height);
+      expect(hauteur, onglet).toBeGreaterThan(150);
+    }
+  });
+}
+
 test('onglet caché : le jeu se met en pause puis rattrape l’absence au retour', async ({ page }) => {
   await ouvrir(page);
   await page.evaluate(() => window.__kevmycel.bot(0.5));
