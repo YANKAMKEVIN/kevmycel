@@ -11,7 +11,8 @@ export class Modales {
   /** Élément qui avait le focus avant l’ouverture : il le retrouve à la fermeture. */
   private focusAvant: HTMLElement | null = null;
 
-  constructor(parent: HTMLElement) {
+  /** `changement` est appelé à chaque ouverture et fermeture (le fond devient inerte, puis ne l’est plus). */
+  constructor(parent: HTMLElement, private changement: () => void = () => {}) {
     parent.append(this.couche);
     // Écoute sur le document : la touche agit même si le focus est sorti de la fenêtre (clic sur le fond).
     document.addEventListener('keydown', (ev) => { if (this.ouverte) this.clavier(ev); });
@@ -26,6 +27,7 @@ export class Modales {
     this.surEchap = surEchap;
     this.couche.className = `modale-fond ${classe}`;
     this.couche.replaceChildren(contenu);
+    this.changement();
     contenu.querySelector<HTMLButtonElement>('button.principal')?.focus();
   }
 
@@ -33,6 +35,8 @@ export class Modales {
     this.surEchap = null;
     this.couche.className = 'modale-fond cache';
     this.couche.replaceChildren();
+    // Le fond redevient actif avant d’y rendre le focus (un élément inerte ne peut pas le recevoir).
+    this.changement();
     const f = this.focusAvant;
     this.focusAvant = null;
     if (f?.isConnected) f.focus();
