@@ -174,6 +174,88 @@ test('partie d’une version plus récente du jeu : prévenu, et jamais écrasé
   await expect(page.locator('.toast.alerte')).toHaveCount(0);
 });
 
+test('écran titre : le jeu derrière n’est pas atteignable, Tab ne mène qu’au bouton d’entrée', async ({ page }) => {
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.goto('/?test');
+  await expect(page.getByTestId('entrer')).toBeVisible();
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement === document.body || document.activeElement?.getAttribute('data-testid') === 'entrer')).toBe(true);
+  }
+  // Le champignon, caché derrière le titre, ne pulse pas.
+  expect(await crochet(page)).toBe(0);
+  await expect(page.locator('main.jeu')).toHaveAttribute('inert', '');
+  await page.getByTestId('entrer').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main.jeu')).not.toHaveAttribute('inert', '');
+  // Entré au clavier : le focus est sur le champignon, Entrée pulse aussitôt, Tab mène aux onglets.
+  await expect(page.getByTestId('champignon')).toBeFocused();
+  await page.keyboard.press('Enter');
+  expect(await crochet(page)).toBe(1);
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-onglet=reseau]')).toBeFocused();
+});
+
+test('fenêtre ouverte : le jeu derrière est inerte, puis ne l’est plus à la fermeture', async ({ page }) => {
+  await ouvrir(page);
+  await page.evaluate(() => window.__kevmycel.bot(0.3));
+  await page.locator('[data-onglet=options]').click();
+  await page.getByRole('button', { name: 'Tout effacer' }).click();
+  await expect(page.locator('main.jeu')).toHaveAttribute('inert', '');
+  await expect(page.locator('header.barre')).toHaveAttribute('inert', '');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('main.jeu')).not.toHaveAttribute('inert', '');
+  await expect(page.getByRole('button', { name: 'Tout effacer' })).toBeFocused();
+});
+
+test('achat au clavier : le focus reste sur le bouton devenu trop cher, Tab continue à la ligne suivante', async ({ page }) => {
+  await ouvrir(page);
+  await page.evaluate(() => { window.__kevmycel.session.e.nutriments = 12; });
+  const hyphe = page.getByTestId('acheter-0');
+  await hyphe.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.etage.tier-0 .possedes')).toHaveText('1 possédé');
+  // Plus assez de nutriments : indisponible, mais toujours sous le focus (il ne retombe pas au début de la page).
+  await expect(hyphe).toHaveAttribute('aria-disabled', 'true');
+  await expect(hyphe).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.etage.tier-0 .possedes')).toHaveText('1 possédé');
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('acheter-1')).toBeFocused();
+});
+
+test('savoir appris au clavier : le focus passe à la carte suivante', async ({ page }) => {
+  await ouvrir(page);
+  await page.evaluate(() => window.__kevmycel.bot(0.3));
+  await page.evaluate(() => { window.__kevmycel.session.e.nutriments = 1e12; });
+  await page.locator('[data-onglet=savoirs]').click();
+  const cartes = page.locator('.carte.savoir');
+  expect(await cartes.count()).toBeGreaterThan(1);
+  const premier = await cartes.first().locator('h3').textContent();
+  const second = await cartes.nth(1).locator('h3').textContent();
+  await cartes.first().locator('button').focus();
+  await page.keyboard.press('Enter');
+  await expect(cartes.first().locator('h3')).not.toHaveText(premier ?? '');
+  const focus = await page.evaluate(() => document.activeElement?.closest('.carte')?.querySelector('h3')?.textContent);
+  expect(focus).toBe(second);
+});
+
+test('un bouton indisponible ne réagit ni au clic ni au doigt', async ({ page }) => {
+  await ouvrir(page);
+  await page.evaluate(() => window.__kevmycel.bot(12));
+  await page.locator('[data-onglet=epreuves]').click();
+  const entrer = page.locator('.carte.epreuve:not(.cache) button').first();
+  // Une épreuve surmontée : son bouton est indisponible.
+  await page.evaluate(() => {
+    (window as unknown as { __kevmycel: { session: { e: { defisFinis: string[] } } } }).__kevmycel.session.e.defisFinis.push('secheresse');
+  });
+  await expect(entrer).toHaveText('Surmontée');
+  await expect(entrer).toHaveAttribute('aria-disabled', 'true');
+  await entrer.click({ force: true });
+  await entrer.dispatchEvent('click');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
 test.describe('écran tactile', () => {
   // Téléphone émulé dans les deux profils : la mesure concerne le pointeur grossier (doigt).
   const { defaultBrowserType: _ignore, ...telephone } = devices['Pixel 7'];
