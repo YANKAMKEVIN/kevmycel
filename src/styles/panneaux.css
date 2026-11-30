@@ -111,3 +111,11 @@
   .carte-prestige { grid-template-columns: 1fr; }
   .noeud { font-size: 8.5px; width: 18%; }
 }
+
+/* Téléphone et écrans tactiles : chaque cible fait au moins 44 px (la case à cocher se touche par toute sa ligne). */
+@media (max-width: 899px), (pointer: coarse) {
+  .mode { min-height: 44px; min-width: 48px; }
+  .etage .acheter { min-height: 44px; }
+  .option { min-height: 44px; }
+  .seuil { min-height: 44px; }
+}

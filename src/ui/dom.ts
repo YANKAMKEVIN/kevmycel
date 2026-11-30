@@ -30,3 +30,8 @@ export function basculer(el: Element | null | undefined, classe: string, actif: 
 export function desactiver(el: HTMLButtonElement | null | undefined, off: boolean): void {
   if (el && el.disabled !== off) el.disabled = off;
 }
+
+/** Met à jour un attribut seulement s’il change. */
+export function attribut(el: Element | null | undefined, nom: string, valeur: string): void {
+  if (el && el.getAttribute(nom) !== valeur) el.setAttribute(nom, valeur);
+}

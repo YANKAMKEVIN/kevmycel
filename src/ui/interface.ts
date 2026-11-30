@@ -55,7 +55,7 @@ export class Interface {
       new PanneauEpreuves(ctx), new PanneauRenouveau(ctx, () => this.montrerFin()), new PanneauSucces(ctx), new PanneauOptions(ctx),
     ];
     const canvas = h('canvas', { class: 'toile', 'aria-hidden': 'true' });
-    this.champignon = h('button', { class: 'champignon', 'aria-label': 'Pulser : récolter des nutriments', 'data-testid': 'champignon', onpointerdown: (ev: Event) => { ev.preventDefault(); this.pulser(); }, onkeydown: (ev: Event) => { const k = (ev as KeyboardEvent).key; if (k === 'Enter' || k === ' ') { ev.preventDefault(); this.pulser(); } } });
+    this.champignon = h('button', { class: 'champignon', 'aria-label': 'Pulser : récolter des nutriments', 'data-testid': 'champignon', onpointerdown: (ev: Event) => { ev.preventDefault(); this.pulser(); }, onkeydown: (ev: Event) => this.toucheChampignon(ev as KeyboardEvent) });
     this.luciole = h('button', { class: 'luciole cache', 'aria-label': 'Attraper la luciole dorée', 'data-testid': 'luciole', html: ICONE_LUCIOLE, onclick: () => this.attraper() });
     const sceneEl = h('section', { class: 'scene' }, canvas, this.champignon, this.luciole, this.bonus, this.bandeau);
     const nav = h('nav', { class: 'onglets', 'aria-label': 'Sections' });
@@ -94,6 +94,16 @@ export class Interface {
       b.setAttribute('aria-current', k === id ? 'page' : 'false');
     }
     p.maj();
+  }
+
+  /**
+   * Entrée ou Espace pulsent une fois par appui : la répétition automatique d’une touche
+   * maintenue (une trentaine par seconde) ferait sinon un clic automatique au clavier.
+   */
+  private toucheChampignon(ev: KeyboardEvent): void {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    ev.preventDefault();
+    if (!ev.repeat) this.pulser();
   }
 
   private pulser(): void {
@@ -211,6 +221,8 @@ export class Interface {
   }
 
   majComplete(): void {
+    // Après un import ou un effacement, l’état peut changer de réglage de son.
+    this.son.actif = this.s.e.options.son;
     this.majLegere();
   }
 }

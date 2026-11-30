@@ -2,7 +2,7 @@ import { acheterProducteur } from '../../core/actions';
 import { NB_TIERS, PRODUCTEURS } from '../../core/donnees/producteurs';
 import { devis, etageInterdit, multEtage, productions } from '../../core/economie';
 import { type Contexte, fmt, type Panneau } from '../contexte';
-import { basculer, desactiver, h, texte } from '../dom';
+import { attribut, basculer, desactiver, h, texte } from '../dom';
 import { ICONES_TIERS } from '../icones';
 
 interface Ligne {
@@ -99,7 +99,11 @@ export class PanneauReseau implements Panneau {
     const { e, bilan: b } = this.c.s;
     texte(this.astuce, conseil(this.c));
     basculer(this.astuce, 'cache', this.astuce.textContent === '');
-    for (const m of this.modes) basculer(m, 'actif', m.dataset['mode'] === String(e.options.achatMode));
+    for (const m of this.modes) {
+      const actif = m.dataset['mode'] === String(e.options.achatMode);
+      basculer(m, 'actif', actif);
+      attribut(m, 'aria-pressed', String(actif));
+    }
     const prods = productions(e, b);
     const mode = e.options.achatMode;
     this.lignes.forEach((l, t) => {
@@ -123,6 +127,8 @@ export class PanneauReseau implements Panneau {
       const cout = mode === 'max' && d.nombre === 0 ? un.cout : d.cout;
       texte(l.nombre, `+${nombre}`);
       texte(l.prix, fmt(this.c, cout));
+      // Le bouton n’affiche que « +1 » et un prix : on dit au lecteur d’écran ce qu’il achète.
+      attribut(l.bouton, 'aria-label', `Acheter ${nombre} ${PRODUCTEURS[t]?.nom ?? ''} pour ${l.prix.textContent ?? ''} nutriments`);
       desactiver(l.bouton, interdit || cout > e.nutriments);
     });
   }
