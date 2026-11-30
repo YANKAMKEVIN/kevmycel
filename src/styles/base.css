@@ -26,12 +26,12 @@
 html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: var(--corps); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
 body { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; cursor: pointer; }
-button:disabled { cursor: default; }
+button:is(:disabled, [aria-disabled="true"]) { cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 h1, h2, h3 { font-family: var(--titre); font-weight: 600; margin: 0; letter-spacing: 0.01em; }
 .cache { display: none !important; }
 
-.app { height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: radial-gradient(120% 80% at 70% 0%, #13204a 0%, var(--fond) 55%); overflow: hidden; }
+.app { height: 100dvh; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); background: radial-gradient(120% 80% at 70% 0%, #13204a 0%, var(--fond) 55%); overflow: hidden; }
 
 /* En-tête : ressources */
 .barre { display: flex; align-items: center; gap: 10px; padding: 10px max(14px, env(safe-area-inset-left)) 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); border-bottom: 1px solid var(--bord); background: rgba(7, 11, 22, 0.75); backdrop-filter: blur(10px); z-index: 3; }
@@ -41,7 +41,7 @@ h1, h2, h3 { font-family: var(--titre); font-weight: 600; margin: 0; letter-spac
 .ressource.principale { margin-right: auto; }
 .ressource.principale .valeur { display: block; font-family: var(--titre); font-weight: 800; font-size: clamp(20px, 3.4vw, 30px); line-height: 1; font-variant-numeric: tabular-nums; }
 .ressource.principale .nps { display: block; font-size: 12px; color: var(--doux); font-weight: 700; margin-top: 3px; }
-.puce { padding: 6px 12px 6px 8px; border-radius: 999px; background: var(--carte); border: 1px solid var(--bord); font-weight: 800; font-variant-numeric: tabular-nums; font-size: 14px; }
+.puce { white-space: nowrap; padding: 6px 12px 6px 8px; border-radius: 999px; background: var(--carte); border: 1px solid var(--bord); font-weight: 800; font-variant-numeric: tabular-nums; font-size: 14px; }
 .puce .ic { width: 20px; height: 20px; }
 .puce.spores .ic { color: var(--violet); }
 .puce.ambre .ic { color: var(--ambre); }
@@ -79,10 +79,10 @@ h1, h2, h3 { font-family: var(--titre); font-weight: 600; margin: 0; letter-spac
 .secondaire { background: var(--carte-2); }
 .danger { background: rgba(255, 90, 110, 0.15); border-color: rgba(255, 90, 110, 0.45); color: #ffb3bf; }
 .acheter { background: linear-gradient(180deg, var(--carte-2), rgba(18, 30, 52, 0.9)); color: var(--texte); }
-.acheter:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent), 0 0 18px -8px var(--accent); }
-.acheter:not(:disabled):hover, .secondaire:not(:disabled):hover { background: color-mix(in srgb, var(--accent) 16%, var(--carte-2)); }
-button:not(:disabled):active { transform: scale(0.97); }
-button:disabled { opacity: 0.42; }
+.acheter:not(:disabled, [aria-disabled="true"]) { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent), 0 0 18px -8px var(--accent); }
+.acheter:not(:disabled, [aria-disabled="true"]):hover, .secondaire:not(:disabled, [aria-disabled="true"]):hover { background: color-mix(in srgb, var(--accent) 16%, var(--carte-2)); }
+button:not(:disabled, [aria-disabled="true"]):active { transform: scale(0.97); }
+button:is(:disabled, [aria-disabled="true"]) { opacity: 0.42; }
 
 /* Notifications */
 .toasts { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 20; width: min(92vw, 420px); pointer-events: none; }
@@ -126,6 +126,19 @@ button:disabled { opacity: 0.42; }
   .puce { padding: 4px 9px 4px 6px; font-size: 12px; }
   .puce .ic { width: 16px; height: 16px; }
   .toasts { bottom: 84px; }
+}
+/* Petit téléphone : les réserves passent à la ligne au lieu de pousser l'écran hors du cadre. */
+@media (max-width: 419px) {
+  .barre { flex-wrap: wrap; row-gap: 6px; }
+}
+/* Téléphone couché : la scène à gauche, le panneau à droite (empilés, le panneau n'avait plus que quelques pixels). */
+@media (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
+  .barre { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; }
+  .jeu { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr); }
+  .panneau { border-top: 0; border-left: 1px solid var(--bord); }
+  .onglets { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+  .onglet { padding: 4px 8px; }
+  .contenu { padding: 10px 10px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

@@ -95,7 +95,7 @@ export class PanneauSpores implements Panneau {
     const attente = vitesse > 0 ? (prochaine - e.totalRun) / vitesse : Infinity;
     texte(this.detail, g < 1
       ? `Récolte ${fmt(this.c, EQ.seuilSpore)} nutriments dans ce cycle pour ta première spore (${fmt(this.c, e.totalRun)} pour l’instant).`
-      : `Spore suivante à ${fmt(this.c, prochaine)} nutriments${Number.isFinite(attente) ? `, dans ${formaterDuree(attente)} environ` : ''}.`);
+      : `Spore suivante à ${fmt(this.c, prochaine)} nutriments${!Number.isFinite(attente) ? '' : attente < 1 ? ', dans un instant' : `, dans ${formaterDuree(attente)} environ`}.`);
     const bonus = e.defiActif === 'brouillard' ? 0 : e.spores * b.bonusSpore * 100;
     texte(this.solde, `${fmt(this.c, e.spores)} spores en réserve : +${fmt(this.c, bonus)} % de production.${e.defiActif === 'brouillard' ? ' (Brouillard : sans effet)' : ''}`);
     for (const t of TALENTS) {
