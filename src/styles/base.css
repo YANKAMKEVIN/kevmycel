@@ -130,3 +130,8 @@ button:disabled { opacity: 0.42; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Appli Android et iOS : pas de flou d'arrière-plan (coûteux sur les téléphones modestes), fonds un peu plus opaques. */
+.natif .barre { backdrop-filter: none; background: rgba(7, 11, 22, 0.94); }
+.natif .modale-fond { backdrop-filter: none; background: rgba(3, 5, 12, 0.86); }
+.natif .titre { backdrop-filter: none; background: radial-gradient(90% 70% at 50% 45%, rgba(10, 18, 40, 0.86), rgba(5, 8, 18, 0.98) 75%); }

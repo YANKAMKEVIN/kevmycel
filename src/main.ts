@@ -10,6 +10,7 @@ import type { Stockage } from './core/sauvegarde';
 import { Session } from './session';
 import { h } from './ui/dom';
 import { Interface } from './ui/interface';
+import { initNatif } from './native/natif';
 
 function stockageSur(): Stockage | null {
   try {
@@ -82,6 +83,22 @@ document.addEventListener('visibilitychange', () => {
   if (r && r.gain > 0) ui.modales.absence(r, session.e);
 });
 window.addEventListener('pagehide', () => session.sauver());
+
+// Appli Android et iOS : bouton retour (comme Échap) et passage en arrière-plan.
+const titreAffiche = (): boolean => titre.isConnected && !titre.classList.contains('part');
+initNatif({
+  etatRetour: () => ({ titre: titreAffiche(), fenetre: ui.modales.ouverte, onglet: ui.onglet }),
+  retour: (a) => {
+    if (a === 'fermer') ui.modales.echap();
+    else ui.ouvrir('reseau');
+  },
+  // L'appli passe derrière : la forêt est enregistrée tout de suite (le système peut la fermer).
+  veille: (cachee) => { if (cachee) session.sauver(); },
+});
+// Sonde en lecture seule pour le parcours de l'appli Android (aucune action possible).
+Object.assign(window, {
+  __kevmycelEtat: () => ({ titre: titreAffiche(), fenetre: ui.modales.ouverte, onglet: ui.onglet, nutriments: session.e.nutriments, sauvee: !!stockage?.getItem('kevmycel.sauvegarde') }),
+});
 
 // Crochet de test : uniquement avec ?test dans l’adresse.
 if (new URLSearchParams(location.search).has('test')) {
