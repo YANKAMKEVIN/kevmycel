@@ -34,10 +34,20 @@ const titre = h('div', { class: 'titre', role: 'dialog', 'aria-label': 'Kevmycel
   h('div', { class: 'logo' }, h('p', { class: 'surtitre' }, 'Kevin Creations présente'), h('h1', {}, 'Kevmycel'), h('p', { class: 'soustitre' }, 'Le réseau d’en dessous')),
   h('p', { class: 'pitch' }, 'Sous la forêt endormie, un fil blanc s’éveille. Tisse le plus grand réseau vivant du monde, fleuris, renais, jusqu’à éveiller l’Arbre-Monde.'),
   h('button', { class: 'principal entrer', 'data-testid': 'entrer', onclick: () => entrer() }, nouvelle ? 'Entrer dans le sous-bois' : 'Reprendre ma forêt'),
-  session.sourceChargement === 'secours' ? h('p', { class: 'alerte-sauvegarde' }, 'La dernière sauvegarde était abîmée : la copie de secours a été chargée.') : null);
+  session.sourceChargement === 'secours' ? h('p', { class: 'alerte-sauvegarde' }, 'La dernière sauvegarde était abîmée : la copie de secours a été chargée.') : null,
+  session.versionFuture ? h('p', { class: 'alerte-sauvegarde', 'data-testid': 'version-future' }, 'Ta partie vient d’une version plus récente du jeu. Recharge la page pour la retrouver : rien ne sera écrasé d’ici là.') : null);
 racine.append(titre);
+// Au clavier, Entrée ou Espace entrent directement, sans aller chercher le bouton avec Tab.
+function toucheTitre(ev: KeyboardEvent): void {
+  if ((ev.key !== 'Enter' && ev.key !== ' ') || ev.target instanceof HTMLButtonElement) return;
+  ev.preventDefault();
+  entrer();
+}
+document.addEventListener('keydown', toucheTitre);
 
 function entrer(): void {
+  if (titre.classList.contains('part')) return;
+  document.removeEventListener('keydown', toucheTitre);
   titre.classList.add('part');
   window.setTimeout(() => titre.remove(), 600);
   if (session.absence && session.absence.gain > 0) ui.modales.absence(session.absence, session.e);

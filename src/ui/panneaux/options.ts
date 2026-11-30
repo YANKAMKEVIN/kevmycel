@@ -25,6 +25,8 @@ export class PanneauOptions implements Panneau {
   private seuil: HTMLInputElement;
   private zone = h('textarea', { class: 'code', rows: 3, 'aria-label': 'Code de sauvegarde', spellcheck: 'false' });
   private retour = h('p', { class: 'retour' });
+  /** Cases d’affichage et de son, resynchronisées avec l’état (import, effacement). */
+  private reglages: { box: HTMLInputElement; lire: () => boolean }[] = [];
 
   constructor(private c: Contexte) {
     const o = () => c.s.e.options;
@@ -32,6 +34,7 @@ export class PanneauOptions implements Panneau {
       const box = h('input', { type: 'checkbox' });
       box.checked = lire();
       box.addEventListener('change', () => { ecrire(box.checked); c.agir(); });
+      this.reglages.push({ box, lire });
       return h('label', { class: 'option' }, box, h('span', {}, label));
     };
     for (const k of Object.keys(NOMS_AUTOS) as Automate[]) {
@@ -41,8 +44,13 @@ export class PanneauOptions implements Panneau {
       this.champsAutos.set(k, { ligne, box });
       this.autos.append(ligne);
     }
-    this.seuil = h('input', { type: 'number', min: '0', step: '0.5', value: String(o().seuilSporulation), class: 'seuil' });
-    this.seuil.addEventListener('change', () => { o().seuilSporulation = Math.max(0, Number(this.seuil.value) || 0); });
+    this.seuil = h('input', { type: 'number', min: '0', max: '1000', step: '0.5', 'aria-label': 'Seuil de sporulation automatique', value: String(o().seuilSporulation), class: 'seuil' });
+    this.seuil.addEventListener('change', () => {
+      // Mêmes bornes que la sauvegarde : un seuil infini ou négatif n’a pas de sens.
+      const v = Number(this.seuil.value);
+      o().seuilSporulation = Number.isFinite(v) ? Math.min(1000, Math.max(0, v)) : 2;
+      this.seuil.value = String(o().seuilSporulation);
+    });
     this.autos.append(h('label', { class: 'option seuil-ligne' }, h('span', {}, 'Sporuler quand le gain atteint '), this.seuil, h('span', {}, '× les spores en réserve')));
     this.racine = h('div', { class: 'panneau-options' },
       h('h2', {}, 'Options'),
@@ -54,7 +62,7 @@ export class PanneauOptions implements Panneau {
       h('section', {}, h('h3', {}, 'Sauvegarde'),
         h('p', { class: 'astuce' }, 'Le jeu se sauvegarde tout seul toutes les 15 secondes et quand tu quittes. Une copie de secours est gardée.'),
         h('div', { class: 'boutons' },
-          h('button', { class: 'secondaire', onclick: () => { texte(this.retour, c.s.sauver() ? 'Sauvegardé.' : 'Sauvegarde impossible sur ce navigateur.'); } }, 'Sauvegarder'),
+          h('button', { class: 'secondaire', onclick: () => { texte(this.retour, c.s.sauver() ? 'Sauvegardé.' : c.s.versionFuture ? 'Une version plus récente du jeu a sauvegardé ici : recharge la page.' : 'Sauvegarde impossible sur ce navigateur.'); } }, 'Sauvegarder'),
           h('button', { class: 'secondaire', onclick: () => { this.zone.value = exporter(c.s.e); this.zone.select(); texte(this.retour, 'Code copié dans la zone ci-dessous.'); void navigator.clipboard?.writeText(this.zone.value).catch(() => undefined); } }, 'Exporter'),
           h('button', { class: 'secondaire', onclick: () => this.importer() }, 'Importer'),
           h('button', { class: 'danger', onclick: () => void this.effacer() }, 'Tout effacer')),
@@ -95,6 +103,8 @@ export class PanneauOptions implements Panneau {
       basculer(ligne, 'cache', !b.autos.has(k));
       if (box.checked !== e.options.autos[k]) box.checked = e.options.autos[k];
     }
+    for (const { box, lire } of this.reglages) if (box.checked !== lire()) box.checked = lire();
+    if (document.activeElement !== this.seuil && Number(this.seuil.value) !== e.options.seuilSporulation) this.seuil.value = String(e.options.seuilSporulation);
     basculer(this.autos.querySelector('.seuil-ligne'), 'cache', !b.autos.has('sporulation'));
     basculer(this.racine.querySelector('.section-autos'), 'cache', b.autos.size === 0);
     const f = (n: number) => formater(n, e.options.notation);

@@ -1,9 +1,9 @@
 import { type Bilan, calculerBilan } from './core/bilan';
 import { nps } from './core/economie';
-import { nouvelEtat } from './core/etat';
+import { nouvelEtat, VERSION_SAUVEGARDE } from './core/etat';
 import { rattraper, type RapportAbsence } from './core/horsligne';
 import { type Evenement, pas } from './core/moteur';
-import { charger, sauvegarder, type Stockage } from './core/sauvegarde';
+import { charger, sauvegarder, type Stockage, versionStockee } from './core/sauvegarde';
 import type { EtatJeu } from './core/types';
 
 /** Pas de simulation fixe (secondes) : la logique tourne à 10 Hz, l’affichage à la fréquence de l’écran. */
@@ -23,6 +23,11 @@ export class Session {
   sourceChargement: 'nouvelle' | 'principale' | 'secours' = 'nouvelle';
   /** Dernière sauvegarde réussie ? Faux si le stockage est absent, plein ou refusé. */
   sauvegardeOk = true;
+  /**
+   * Vrai si le stockage contient une partie d’une version plus récente du jeu : elle est jouée
+   * mais jamais écrasée (recharger la page donne la bonne version et retrouve tout).
+   */
+  readonly versionFuture: boolean;
   /** Appelé une fois quand la sauvegarde se met à échouer (pour prévenir le joueur). */
   surEchecSauvegarde: (() => void) | null = null;
   private reste = 0;
@@ -31,6 +36,7 @@ export class Session {
   private ecouteurs: Ecouteur[] = [];
 
   constructor(private stockage: Stockage | null, maintenant = Date.now()) {
+    this.versionFuture = stockage ? versionStockee(stockage) > VERSION_SAUVEGARDE : false;
     const lu = stockage ? charger(stockage, maintenant) : null;
     this.e = lu?.etat ?? nouvelEtat(maintenant);
     this.sourceChargement = lu?.source ?? 'nouvelle';
@@ -77,6 +83,7 @@ export class Session {
   sauver(maintenant = Date.now()): boolean {
     this.depuisSauvegarde = 0;
     this.e.horodatage = maintenant;
+    if (this.versionFuture) return false;
     const ok = this.stockage ? sauvegarder(this.stockage, this.e, maintenant) : false;
     if (!ok && this.sauvegardeOk) this.surEchecSauvegarde?.();
     this.sauvegardeOk = ok;

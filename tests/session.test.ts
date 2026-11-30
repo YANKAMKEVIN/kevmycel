@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { nouvelEtat } from '../src/core/etat';
-import { sauvegarder } from '../src/core/sauvegarde';
+import { nouvelEtat, VERSION_SAUVEGARDE } from '../src/core/etat';
+import { CLE, CLE_SECOURS, sauvegarder, serialiser } from '../src/core/sauvegarde';
 import type { EtatJeu } from '../src/core/types';
 import { Session } from '../src/session';
 import { StockageMemoire, StockageQuota } from './aides';
@@ -127,5 +127,35 @@ describe('session : stockage indisponible ou plein', () => {
     const casse = { getItem: () => { throw new Error('SecurityError'); }, setItem: () => undefined, removeItem: () => undefined };
     const s = new Session(casse, 0);
     expect(s.sourceChargement).toBe('nouvelle');
+  });
+
+  it('partie d’une version plus récente (vieille page en cache) : chargée mais jamais écrasée', () => {
+    const st = new StockageMemoire();
+    const e = nouvelEtat(0);
+    e.nutriments = 1234;
+    const env = JSON.parse(serialiser(e, 0)) as { v: number };
+    env.v = VERSION_SAUVEGARDE + 1;
+    const futur = JSON.stringify(env);
+    st.setItem(CLE, futur);
+    const s = new Session(st, 2 * H);
+    let alertes = 0;
+    s.surEchecSauvegarde = () => alertes++;
+    expect(s.versionFuture).toBe(true);
+    expect(s.e.nutriments).toBeGreaterThanOrEqual(1234);
+    expect(s.sauver()).toBe(false);
+    s.avancer(20);
+    s.cacher(3 * H);
+    expect(st.getItem(CLE)).toBe(futur);
+    expect(st.getItem(CLE_SECOURS)).toBeNull();
+    // Ce n’est pas un stockage plein : pas d’alerte trompeuse.
+    expect(alertes).toBe(0);
+  });
+
+  it('partie de la version actuelle : sauvegardée normalement', () => {
+    const st = new StockageMemoire();
+    sauvegarder(st, nouvelEtat(0), 0);
+    const s = new Session(st, 1000);
+    expect(s.versionFuture).toBe(false);
+    expect(s.sauver(2000)).toBe(true);
   });
 });

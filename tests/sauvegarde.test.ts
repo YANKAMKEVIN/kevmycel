@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { nouvelEtat, VERSION_SAUVEGARDE } from '../src/core/etat';
 import {
-  assainir, charger, CLE, CLE_SECOURS, deserialiser, empreinte, exporter, importer, migrer, sauvegarder, serialiser,
+  assainir, charger, CLE, CLE_SECOURS, deserialiser, empreinte, exporter, importer, migrer, sauvegarder, serialiser, versionStockee,
 } from '../src/core/sauvegarde';
 import { jouer } from '../src/core/bot';
 import { StockageMemoire, StockageQuota } from './aides';
@@ -127,6 +127,18 @@ describe('sauvegarde', () => {
   });
   it('refuse une version future inconnue sans planter', () => {
     expect(() => migrer({ version: VERSION_SAUVEGARDE + 5 })).not.toThrow();
+  });
+  it('lit la version de la sauvegarde stockée, 0 si absente ou illisible', () => {
+    const st = new StockageMemoire();
+    expect(versionStockee(st)).toBe(0);
+    sauvegarder(st, nouvelEtat(0), 0);
+    expect(versionStockee(st)).toBe(VERSION_SAUVEGARDE);
+    for (const brut of ['{abîmé', '[]', '42', '"texte"', '{"v":"2"}', '{"v":null}']) {
+      st.setItem(CLE, brut);
+      expect(versionStockee(st), brut).toBe(0);
+    }
+    const casse = { getItem: () => { throw new Error('SecurityError'); }, setItem: () => undefined, removeItem: () => undefined };
+    expect(versionStockee(casse)).toBe(0);
   });
   it('export et import par code', () => {
     const e = partieAvancee();

@@ -157,6 +157,20 @@ export function sauvegarder(st: Stockage, e: EtatJeu, maintenant = Date.now()): 
   }
 }
 
+/**
+ * Version de la sauvegarde principale stockée (0 si absente ou illisible). Une version plus
+ * grande que VERSION_SAUVEGARDE vient d’un jeu plus récent (vieille page encore en cache) :
+ * on ne doit jamais l’écraser.
+ */
+export function versionStockee(st: Stockage): number {
+  try {
+    const env = JSON.parse(st.getItem(CLE) ?? 'null') as Partial<Enveloppe> | null;
+    return env && typeof env === 'object' && typeof env.v === 'number' && Number.isFinite(env.v) ? env.v : 0;
+  } catch {
+    return 0;
+  }
+}
+
 /** Charge la sauvegarde principale, sinon le secours, sinon null. */
 export function charger(st: Stockage, maintenant = Date.now()): { etat: EtatJeu; source: 'principale' | 'secours' } | null {
   try {
