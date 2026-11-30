@@ -27,8 +27,24 @@ export function basculer(el: Element | null | undefined, classe: string, actif: 
   if (el && el.classList.contains(classe) !== actif) el.classList.toggle(classe, actif);
 }
 
+/**
+ * Rend un bouton indisponible sans lui retirer le focus : `aria-disabled` au lieu de `disabled`.
+ * Un bouton vraiment désactivé perd le focus (il retombe sur la page) : au clavier, acheter le dernier
+ * exemplaire abordable renverrait sinon au tout début de la page. Les clics sont bloqués par
+ * `garderBoutonsIndisponibles`, et le lecteur d’écran annonce « indisponible ».
+ */
 export function desactiver(el: HTMLButtonElement | null | undefined, off: boolean): void {
-  if (el && el.disabled !== off) el.disabled = off;
+  if (el) attribut(el, 'aria-disabled', String(off));
+}
+
+/** Un bouton indisponible (`aria-disabled`) ne reçoit aucun clic, ni à la souris, ni au doigt, ni au clavier. */
+export function garderBoutonsIndisponibles(racine: Document | HTMLElement = document): void {
+  racine.addEventListener('click', (ev) => {
+    const b = ev.target instanceof Element ? ev.target.closest('button[aria-disabled="true"]') : null;
+    if (!b) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+  }, true);
 }
 
 /** Met à jour un attribut seulement s’il change. */

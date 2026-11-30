@@ -26,7 +26,7 @@
 html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: var(--corps); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
 body { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; cursor: pointer; }
-button:disabled { cursor: default; }
+button:is(:disabled, [aria-disabled="true"]) { cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 h1, h2, h3 { font-family: var(--titre); font-weight: 600; margin: 0; letter-spacing: 0.01em; }
 .cache { display: none !important; }
@@ -79,10 +79,10 @@ h1, h2, h3 { font-family: var(--titre); font-weight: 600; margin: 0; letter-spac
 .secondaire { background: var(--carte-2); }
 .danger { background: rgba(255, 90, 110, 0.15); border-color: rgba(255, 90, 110, 0.45); color: #ffb3bf; }
 .acheter { background: linear-gradient(180deg, var(--carte-2), rgba(18, 30, 52, 0.9)); color: var(--texte); }
-.acheter:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent), 0 0 18px -8px var(--accent); }
-.acheter:not(:disabled):hover, .secondaire:not(:disabled):hover { background: color-mix(in srgb, var(--accent) 16%, var(--carte-2)); }
-button:not(:disabled):active { transform: scale(0.97); }
-button:disabled { opacity: 0.42; }
+.acheter:not(:disabled, [aria-disabled="true"]) { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent), 0 0 18px -8px var(--accent); }
+.acheter:not(:disabled, [aria-disabled="true"]):hover, .secondaire:not(:disabled, [aria-disabled="true"]):hover { background: color-mix(in srgb, var(--accent) 16%, var(--carte-2)); }
+button:not(:disabled, [aria-disabled="true"]):active { transform: scale(0.97); }
+button:is(:disabled, [aria-disabled="true"]) { opacity: 0.42; }
 
 /* Notifications */
 .toasts { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 20; width: min(92vw, 420px); pointer-events: none; }
