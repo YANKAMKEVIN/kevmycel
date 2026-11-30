@@ -39,16 +39,16 @@ Un joueur humain, qui ne joue pas en continu et qui optimise moins que le bot, m
 ```bash
 npm run typecheck   # types stricts
 npm run lint        # ESLint (garde-fou : 400 lignes maximum par fichier)
-npm test            # 114 tests Vitest, dont les deux campagnes du bot et le rattrapage contre la simulation pas à pas
+npm test            # 122 tests Vitest, dont les deux campagnes du bot et le rattrapage contre la simulation pas à pas
 npm run bot         # les campagnes seules : le bot joue jusqu’à l’éveil
-npm run e2e         # 42 parcours Playwright sur mobile (Pixel 7) et ordinateur (PORT=5555 pour changer de port)
+npm run e2e         # 58 parcours Playwright sur mobile (Pixel 7) et ordinateur (PORT=5555 pour changer de port)
 ```
 
 La **campagne** (`tests/campagne.test.ts`) fait jouer une partie entière au bot et bloque la CI si la durée de vie sort des bornes (fin entre 20 h et 40 h, première spore entre 8 et 25 min, etc.). Une seconde campagne (`tests/campagne-absences.test.ts`) joue par séances de 2 h entrecoupées d’absences de 10 h, avec sauvegarde et rechargement à chaque pause : elle prouve que rien ne bloque et mesure la durée calendaire (environ 2,6 jours).
 
 Les parcours navigateur vont du titre à l’écran de fin (puis ouvrent les 8 écrans), testent la sauvegarde, la copie de secours, une partie venue d’une version plus récente (jamais écrasée), l’absence, l’export/import, l’onglet caché, un localStorage refusé, le tactile, la densité de pixels plafonnée et l’absence de débordement horizontal.
 
-**Clavier et doigt** (`e2e/clavier-tactile.spec.ts`) : Entrée sur l’écran titre, une pulsation par appui (une touche maintenue ne clique pas toute seule), Échap ferme les fenêtres et Tab reste piégé dedans, le focus revient au bouton d’origine, boutons d’achat annoncés au lecteur d’écran, et toute cible fait au moins 44 px sur téléphone.
+**Clavier et doigt** (`e2e/clavier-tactile.spec.ts`) : Entrée sur l’écran titre, une pulsation par appui (une touche maintenue ne clique pas toute seule), Échap ferme les fenêtres et Tab reste piégé dedans, le focus revient au bouton d’origine, boutons d’achat annoncés au lecteur d’écran, toute cible fait au moins 44 px sur téléphone, le jeu derrière l’écran titre ou une fenêtre est inerte, et le focus reste sur un bouton d’achat devenu trop cher (indisponible, `aria-disabled`, au lieu de retomber au début de la page). Les parcours vérifient aussi qu’à 320 et 360 px de large et sur un téléphone couché, rien ne sort du cadre. Avant tout parcours, `e2e/serveur.ts` vérifie que le serveur lancé sert bien Kevmycel.
 
 **Captures de référence** (`e2e/captures.spec.ts`) : 10 écrans par profil, horloge du navigateur figée, scène animée masquée, comparés à `e2e/captures.spec.ts-snapshots` (tolérance 1 %). Après un changement visuel voulu : `npx playwright test e2e/captures.spec.ts --update-snapshots`.
 
@@ -75,3 +75,8 @@ npm run mobile:test     # parcours au doigt sur un Android branché (adb)
 ```
 
 Signature : `bash mobile/creer-cle.sh kevmycel` crée la clé et l'enregistre dans les secrets GitHub (jamais dans le dépôt).
+
+## À décider par Kevin
+
+- **Générosité hors ligne** : 6 h à 50 % au départ, jusqu’à 30 h à 100 %, automates actifs pendant l’absence ; depuis le rattrapage exact, la campagne à 2 h par jour finit en 2,6 jours au lieu de 3,6.
+- **Abandon d’une épreuve dont l’objectif est déjà atteint** : l’abandon reste « sans récompense » ; à trancher (récompense accordée ou bouton remplacé).

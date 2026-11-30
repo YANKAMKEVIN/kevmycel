@@ -38,6 +38,11 @@ export class PanneauSavoirs implements Panneau {
     const sig = visibles.map((a) => a.id).join(',');
     if (sig !== this.signature) {
       this.signature = sig;
+      // La grille est reconstruite : le focus reste sur la même carte, ou, si elle vient d’être apprise,
+      // passe à celle qui prend sa place (au clavier, il retomberait sinon au début de la page).
+      const ids = [...this.cartes.keys()];
+      const ancien = ids.findIndex((id) => this.cartes.get(id)?.b === document.activeElement);
+      const idFocus = ids[ancien];
       this.grille.replaceChildren();
       this.cartes.clear();
       for (const a of visibles) {
@@ -45,6 +50,10 @@ export class PanneauSavoirs implements Panneau {
         const el = h('article', { class: 'carte savoir' }, h('h3', {}, a.nom), h('p', {}, a.texte), b);
         this.cartes.set(a.id, { el, b });
         this.grille.append(el);
+      }
+      if (idFocus !== undefined) {
+        const boutons = [...this.cartes.values()];
+        (this.cartes.get(idFocus)?.b ?? boutons[Math.min(ancien, boutons.length - 1)]?.b ?? this.toutBtn).focus();
       }
     }
     for (const a of visibles) {

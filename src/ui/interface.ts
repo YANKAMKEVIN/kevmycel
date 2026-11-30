@@ -5,7 +5,7 @@ import { formater } from '../core/nombres';
 import type { Evenement } from '../core/moteur';
 import type { Session } from '../session';
 import type { Contexte, Panneau } from './contexte';
-import { basculer, h, texte } from './dom';
+import { basculer, garderBoutonsIndisponibles, h, texte } from './dom';
 import { ICONE_AMBRE, ICONE_GRAINE, ICONE_LUCIOLE, ICONE_NUTRIMENT, ICONE_SPORE } from './icones';
 import { Modales } from './modales';
 import { PanneauEpreuves } from './panneaux/epreuves';
@@ -40,6 +40,9 @@ export class Interface {
   private bandeau = h('div', { class: 'bandeau cache' });
   private bonus = h('div', { class: 'bonus cache' });
   private app: HTMLElement;
+  /** En-tête et jeu : rendus inertes (ni focus, ni clic, ni lecteur d’écran) derrière le titre ou une fenêtre. */
+  private fond: HTMLElement[];
+  private titreAffiche = false;
   private dernierMaj = 0;
 
   constructor(racine: HTMLElement, private s: Session) {
@@ -67,9 +70,12 @@ export class Interface {
     const entete = h('header', { class: 'barre' },
       h('div', { class: 'ressource principale' }, h('span', { class: 'ic', html: ICONE_NUTRIMENT }), h('div', {}, this.val, this.npsEl)),
       this.puce('spores', ICONE_SPORE, 'Spores'), this.puce('ambre', ICONE_AMBRE, 'Ambre'), this.puce('graines', ICONE_GRAINE, 'Graines'));
-    this.app = h('div', { class: 'app' }, entete, h('main', { class: 'jeu' }, sceneEl, h('section', { class: 'panneau' }, nav, this.contenu)), this.toasts);
+    const jeu = h('main', { class: 'jeu' }, sceneEl, h('section', { class: 'panneau' }, nav, this.contenu));
+    this.fond = [entete, jeu];
+    this.app = h('div', { class: 'app' }, entete, jeu, this.toasts);
     racine.append(this.app);
-    this.modales = new Modales(this.app);
+    garderBoutonsIndisponibles();
+    this.modales = new Modales(this.app, () => this.majInerte());
     this.scene = new Scene(canvas);
     s.ecouter((ev) => this.evenement(ev));
     this.ouvrir('reseau');
@@ -81,6 +87,22 @@ export class Interface {
     const el = h('div', { class: `ressource puce ${id} cache`, title: nom }, h('span', { class: 'ic', html: icone }), val);
     this.puces.set(id, { el, val });
     return el;
+  }
+
+  /** Écran titre affiché ou non : tant qu’il l’est, le jeu derrière n’est ni atteignable au clavier ni lu. */
+  titre(affiche: boolean): void {
+    this.titreAffiche = affiche;
+    this.majInerte();
+  }
+
+  /** Donne le focus au grand champignon, première action du jeu. */
+  focusJeu(): void {
+    this.champignon.focus();
+  }
+
+  private majInerte(): void {
+    const inerte = this.titreAffiche || this.modales.ouverte;
+    for (const el of this.fond) if (el.inert !== inerte) el.inert = inerte;
   }
 
   /** Onglet affiché. */
