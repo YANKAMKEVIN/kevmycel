@@ -9,3 +9,9 @@ art/logs
 art/prompts
 captures-tmp
 cap
+
+# Appli Android : clés de signature jamais dans le dépôt (secrets GitHub, voir mobile/creer-cle.sh)
+*.keystore
+*.jks
+apk/
+e2e/out/

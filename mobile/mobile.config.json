@@ -1,0 +1,9 @@
+{
+  "$comment": "Kit mobile : source de l'icône et de l'écran de démarrage (scène du jeu, partie avancée). appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "mobile/icone-scene.png",
+    "backgroundCrop": { "left": 62, "top": 120, "width": 700, "height": 700 },
+    "color": "#070b16",
+    "glow": "#f2b544"
+  }
+}

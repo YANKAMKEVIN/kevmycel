@@ -83,6 +83,11 @@ export class Interface {
     return el;
   }
 
+  /** Onglet affiché. */
+  get onglet(): string {
+    return this.actif;
+  }
+
   ouvrir(id: string): void {
     const p = this.panneaux.find((x) => x.id === id);
     if (!p) return;

@@ -57,3 +57,21 @@ Les parcours navigateur vont du titre à l’écran de fin (puis ouvrent les 8 �
 La CI GitHub Actions enchaîne types, lint, tests, build, parcours navigateur, puis publie sur GitHub Pages ; elle se relance entièrement à la main (« Run workflow ») si une publication échoue.
 
 `outils/` contient les scripts d’équilibrage (`npx tsx outils/grille.ts`) et de captures (`node outils/captures.mjs`).
+
+## Appli Android
+
+Kevmycel existe aussi en appli Android (Capacitor) : plein écran, icône et écran de démarrage tirés de la scène du jeu (le champignon et son réseau doré), polices embarquées (aucune connexion nécessaire).
+
+- **Télécharger** : [kevmycel.apk](https://github.com/yankamkevin/kevmycel/releases/latest/download/kevmycel.apk) (dernière version publiée).
+- **Bouton retour** (`src/native/retour.ts`) : il ferme la fenêtre ouverte comme Échap (confirmation, retour d'absence, fin) ; sur un autre onglet, il ramène au réseau ; depuis le réseau ou le titre, il quitte l'appli.
+- **Arrière-plan** : la forêt est enregistrée tout de suite ; au retour, le temps passé est rattrapé comme dans le navigateur.
+- **CI** (`.github/workflows/android.yml`) : construction de l'APK, puis parcours au doigt sur un émulateur Android (`e2e/android.mjs`, champignon pulsé au doigt) ; à chaque fusion sur `main`, l'APK est publié dans les Releases (`android-v<version>`).
+
+```bash
+npm run mobile:sync     # build + contrôle de dist/ + copie dans android/
+npm run mobile:icones   # icônes et écran de démarrage depuis mobile/icone-scene.png
+npm run mobile:apk      # APK signé (clé fournie par KEV_KEYSTORE)
+npm run mobile:test     # parcours au doigt sur un Android branché (adb)
+```
+
+Signature : `bash mobile/creer-cle.sh kevmycel` crée la clé et l'enregistre dans les secrets GitHub (jamais dans le dépôt).

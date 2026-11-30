@@ -60,6 +60,11 @@ export class Modales {
     }
   }
 
+  /** Comme Échap : ce que fait la fenêtre ouverte (Annuler, Reprendre, Continuer). Bouton retour de l'appli. */
+  echap(): void {
+    this.surEchap?.();
+  }
+
   get ouverte(): boolean {
     return !this.couche.classList.contains('cache');
   }
