@@ -36,7 +36,12 @@ test('captures de référence des écrans, du titre à la fin', async ({ page })
   await page.clock.install({ time: DEBUT });
   await page.clock.pauseAt(DEBUT + 1000);
   await page.goto('/?test');
-  await capture(page, '01-titre');
+  // Écran titre : le nom du jeu et le bouton recouvrent la scène. Un masque posé sur le canvas les cacherait ;
+  // on rend donc la scène invisible le temps de cette capture, pour comparer le titre lui-même.
+  const sansScene = await page.addStyleTag({ content: 'canvas { visibility: hidden !important; }' });
+  await page.mouse.move(0, 0);
+  await expect.soft(page).toHaveScreenshot('01-titre.png', { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01 });
+  await sansScene.evaluate((el) => (el as Element).remove());
   await page.getByTestId('entrer').click();
   await page.clock.runFor(800);
   await expect(page.locator('.titre')).toHaveCount(0);

@@ -1,7 +1,8 @@
 import { acheterProducteur } from '../../core/actions';
 import { NB_TIERS, PRODUCTEURS } from '../../core/donnees/producteurs';
 import { devis, etageInterdit, multEtage, productions } from '../../core/economie';
-import { type Contexte, fmt, type Panneau } from '../contexte';
+import { CONSIGNES, etapeGuide } from '../../core/guide';
+import { type Contexte, fmt, manque, type Panneau } from '../contexte';
 import { attribut, basculer, desactiver, h, texte } from '../dom';
 import { ICONES_TIERS } from '../icones';
 
@@ -19,8 +20,10 @@ interface Ligne {
 function conseil(c: Contexte): string {
   const e = c.s.e;
   if (e.defiActif) return 'Épreuve en cours : atteins l’objectif pour la surmonter.';
-  if (e.stats.clics < 5 && (e.achetes[0] ?? 0) === 0) return 'Touche le grand champignon pour récolter tes premiers nutriments.';
-  if ((e.achetes[0] ?? 0) === 0) return 'Fais pousser une Hyphe : elle récolte pour toi, même quand tu ne touches à rien.';
+  // Premier geste guidé : la consigne dit la même chose que la main fantôme.
+  const etape = etapeGuide(e, c.s.bilan);
+  if (etape) return CONSIGNES[etape];
+  if ((e.achetes[0] ?? 0) === 0) return CONSIGNES.hyphe;
   if ((e.achetes[1] ?? 0) === 0) return 'Les Rhizomorphes tissent de nouvelles Hyphes. Chaque étage nourrit celui du dessous.';
   if (e.sporulations === 0) return 'Tous les 10 achats d’un même étage, sa production double. Vise la première spore !';
   return '';
@@ -86,6 +89,17 @@ export class PanneauReseau implements Panneau {
     }
   }
 
+  refus(b: HTMLElement): string | null {
+    const t = this.lignes.findIndex((l) => l.bouton === b);
+    if (t < 0) return null;
+    const { e, bilan } = this.c.s;
+    if (etageInterdit(e, t)) return 'Cet étage ne pousse pas pendant cette épreuve.';
+    const mode = e.options.achatMode;
+    const cout = mode === 10 ? devis(e, bilan, t, 10).cout : devis(e, bilan, t, 1).cout;
+    const nom = PRODUCTEURS[t]?.nom ?? '';
+    return manque(this.c, cout - e.nutriments, 'nutriments', mode === 10 ? `10 × ${nom}` : nom);
+  }
+
   visible(): boolean {
     return true;
   }
@@ -125,10 +139,11 @@ export class PanneauReseau implements Panneau {
       const un = devis(e, b, t, 1);
       const nombre = mode === 'max' ? Math.max(1, d.nombre) : mode;
       const cout = mode === 'max' && d.nombre === 0 ? un.cout : d.cout;
-      texte(l.nombre, `+${nombre}`);
-      texte(l.prix, fmt(this.c, cout));
+      // Étage interdit par l’épreuve : le bouton le dit en toutes lettres (pas seulement en gris).
+      texte(l.nombre, interdit ? 'Épreuve' : `+${nombre}`);
+      texte(l.prix, interdit ? 'Interdit' : fmt(this.c, cout));
       // Le bouton n’affiche que « +1 » et un prix : on dit au lecteur d’écran ce qu’il achète.
-      attribut(l.bouton, 'aria-label', `Acheter ${nombre} ${PRODUCTEURS[t]?.nom ?? ''} pour ${l.prix.textContent ?? ''} nutriments`);
+      attribut(l.bouton, 'aria-label', interdit ? `${PRODUCTEURS[t]?.nom ?? ''} : interdit par l’épreuve` : `Acheter ${nombre} ${PRODUCTEURS[t]?.nom ?? ''} pour ${l.prix.textContent ?? ''} nutriments`);
       desactiver(l.bouton, interdit || cout > e.nutriments);
     });
   }

@@ -2,7 +2,7 @@ import { acheterAmbre, coutAmbre } from '../../core/actions';
 import { AMBRE } from '../../core/donnees/ambre';
 import { EQ } from '../../core/equilibrage';
 import { fleurir, gainAmbre } from '../../core/prestige';
-import { type Contexte, fmt, type Panneau } from '../contexte';
+import { type Contexte, fmt, manque, type Panneau } from '../contexte';
 import { basculer, desactiver, h, texte } from '../dom';
 import { ICONE_AMBRE } from '../icones';
 
@@ -42,10 +42,19 @@ export class PanneauFloraison implements Panneau {
     const g = gainAmbre(e, this.c.s.bilan);
     if (g < 1) return;
     if (e.floraisons === 0 && !(await this.c.confirmer('Première Floraison', `Les spores et l’arbre des spores vont se changer en ${fmt(this.c, g)} ambre. Tout le reste repart de zéro.`, 'Faire fleurir la forêt'))) return;
+    const avant = { duree: e.stats.tempsFloraison, reserve: e.ambre };
     fleurir(e);
-    this.c.son.prestige();
-    this.c.notifier(`La forêt fleurit : +${fmt(this.c, g)} ambre`, 'prestige');
+    this.c.feter({ genre: 'floraison', gain: g, ...avant });
     this.c.agir();
+  }
+
+  refus(b: HTMLElement): string | null {
+    const e = this.c.s.e;
+    if (b === this.bouton) return this.detail.textContent;
+    const a = AMBRE.find((x) => this.lignes.get(x.id)?.b === b);
+    if (!a) return null;
+    const n = e.niveauxAmbre[a.id] ?? 0;
+    return n >= a.max ? `${a.nom} : bienfait déjà au maximum.` : manque(this.c, coutAmbre(a, n) - e.ambre, 'ambre', a.nom);
   }
 
   visible(): boolean {

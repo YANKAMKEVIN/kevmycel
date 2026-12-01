@@ -159,4 +159,6 @@ export interface EtatJeu {
   options: Options;
   horodatage: number;
   fini: boolean;
+  /** Premier geste guidé (main fantôme) terminé : il ne revient plus. */
+  guideFait: boolean;
 }

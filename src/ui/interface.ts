@@ -1,11 +1,15 @@
 import { attraperLuciole, pulser } from '../core/actions';
 import { DEFI_PAR_ID } from '../core/donnees/defis';
+import { composerEloge, type Reussite } from '../core/eloge';
+import { suivreGuide } from '../core/guide';
 import { SUCCES_PAR_ID } from '../core/donnees/succes';
 import { formater } from '../core/nombres';
 import type { Evenement } from '../core/moteur';
 import type { Session } from '../session';
 import type { Contexte, Panneau } from './contexte';
 import { basculer, garderBoutonsIndisponibles, h, texte } from './dom';
+import { CarteEloge } from './eloge';
+import { Guide } from './guide';
 import { ICONE_AMBRE, ICONE_GRAINE, ICONE_LUCIOLE, ICONE_NUTRIMENT, ICONE_SPORE } from './icones';
 import { Modales } from './modales';
 import { PanneauEpreuves } from './panneaux/epreuves';
@@ -44,6 +48,9 @@ export class Interface {
   private fond: HTMLElement[];
   private titreAffiche = false;
   private dernierMaj = 0;
+  private guide: Guide;
+  private eloge: CarteEloge;
+  private dernierRefus = { message: '', quand: -1e9 };
 
   constructor(racine: HTMLElement, private s: Session) {
     this.son.actif = s.e.options.son;
@@ -51,6 +58,7 @@ export class Interface {
       s, son: this.son,
       notifier: (m, g) => this.notifier(m, g),
       confirmer: (t, x, o) => this.modales.confirmer(t, x, o),
+      feter: (r) => this.feter(r),
       agir: () => { s.rafraichir(); this.majComplete(); },
     };
     this.panneaux = [
@@ -74,7 +82,9 @@ export class Interface {
     this.fond = [entete, jeu];
     this.app = h('div', { class: 'app' }, entete, jeu, this.toasts);
     racine.append(this.app);
-    garderBoutonsIndisponibles();
+    garderBoutonsIndisponibles(document, (b) => this.refuser(b));
+    this.guide = new Guide(this.app);
+    this.eloge = new CarteEloge(sceneEl);
     this.modales = new Modales(this.app, () => this.majInerte());
     this.scene = new Scene(canvas);
     s.ecouter((ev) => this.evenement(ev));
@@ -93,6 +103,7 @@ export class Interface {
   titre(affiche: boolean): void {
     this.titreAffiche = affiche;
     this.majInerte();
+    this.majGuide();
   }
 
   /** Donne le focus au grand champignon, première action du jeu. */
@@ -157,13 +168,42 @@ export class Interface {
     window.setTimeout(() => t.remove(), 3800);
   }
 
+  /** Réussite fêtée sur la scène : la carte n’arrête pas le jeu. */
+  private feter(r: Reussite): void {
+    const e = this.s.e;
+    this.eloge.montrer(composerEloge(r, e, (n) => formater(n, e.options.notation)), r.genre);
+    this.son.prestige();
+  }
+
+  /** Toucher sur un bouton indisponible : il tressaille et le jeu dit ce qu’il manque (jamais de toucher sans réponse). */
+  private refuser(b: HTMLElement): void {
+    b.classList.remove('refus');
+    void b.offsetWidth;
+    b.classList.add('refus');
+    const message = this.panneaux.find((p) => p.id === this.actif && p.racine.contains(b))?.refus?.(b) ?? null;
+    const quand = performance.now();
+    // Le même refus répété ne remplit pas l’écran de messages.
+    if (!message || (message === this.dernierRefus.message && quand - this.dernierRefus.quand < 2500)) return;
+    this.dernierRefus.message = message;
+    this.dernierRefus.quand = quand;
+    this.notifier(message);
+  }
+
+  /** Premier geste guidé : la main désigne le champignon, puis la première Hyphe, et ne revient plus. */
+  private majGuide(): void {
+    const e = this.s.e;
+    if (e.guideFait && !this.guide.actif) return;
+    const etape = suivreGuide(e, this.s.bilan);
+    const montre = this.titreAffiche || this.modales.ouverte ? null : etape;
+    this.guide.maj(montre, montre === 'champignon' ? this.champignon : montre === 'hyphe' ? this.contenu.querySelector<HTMLElement>('[data-testid=acheter-0]') : null);
+  }
+
   private evenement(ev: Evenement): void {
     if (ev.type === 'succes') {
       this.notifier(`Succès : ${SUCCES_PAR_ID.get(ev.id)?.nom ?? ''}`, 'succes');
       this.son.succes();
     } else if (ev.type === 'defi') {
-      this.notifier(`Épreuve surmontée : ${DEFI_PAR_ID.get(ev.id as never)?.nom ?? ''} !`, 'prestige');
-      this.son.prestige();
+      this.feter({ genre: 'epreuve', gain: 0, duree: 0, reserve: 0, defi: ev.id });
     } else if (ev.type === 'luciole') {
       this.placerLuciole();
     }
@@ -245,6 +285,7 @@ export class Interface {
       basculer(b, 'alerte', p.id !== this.actif && p.alerte());
     }
     this.panneaux.find((p) => p.id === this.actif)?.maj();
+    this.majGuide();
   }
 
   majComplete(): void {

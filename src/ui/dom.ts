@@ -37,13 +37,17 @@ export function desactiver(el: HTMLButtonElement | null | undefined, off: boolea
   if (el) attribut(el, 'aria-disabled', String(off));
 }
 
-/** Un bouton indisponible (`aria-disabled`) ne reçoit aucun clic, ni à la souris, ni au doigt, ni au clavier. */
-export function garderBoutonsIndisponibles(racine: Document | HTMLElement = document): void {
+/**
+ * Un bouton indisponible (`aria-disabled`) ne reçoit aucun clic, ni à la souris, ni au doigt, ni au clavier.
+ * `surRefus` est prévenu : le toucher n’agit pas, mais il ne reste pas sans réponse (on dit pourquoi).
+ */
+export function garderBoutonsIndisponibles(racine: Document | HTMLElement = document, surRefus?: (b: HTMLElement) => void): void {
   racine.addEventListener('click', (ev) => {
-    const b = ev.target instanceof Element ? ev.target.closest('button[aria-disabled="true"]') : null;
+    const b = ev.target instanceof Element ? ev.target.closest<HTMLElement>('button[aria-disabled="true"]') : null;
     if (!b) return;
     ev.preventDefault();
     ev.stopImmediatePropagation();
+    surRefus?.(b);
   }, true);
 }
 

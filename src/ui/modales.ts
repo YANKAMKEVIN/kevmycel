@@ -109,13 +109,14 @@ export class Modales {
       ['Premier Renouveau', 'renouveau'],
       ['Éveil de l’Arbre-Monde', 'eveil'],
     ];
-    this.ouvrir(h('div', { class: 'modale fin', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'L’Arbre-Monde s’éveille' },
-      h('p', { class: 'surtitre' }, 'Fin'),
-      h('h2', {}, 'L’Arbre-Monde s’éveille'),
-      h('p', {}, 'Sous chaque forêt, chaque prairie et chaque ville, un seul réseau respire désormais. Il se souvient de tous les fils que tu as tissés, du premier Hyphe jusqu’au dernier Renouveau. Merci d’avoir joué.'),
-      h('dl', { class: 'stats' }, ...etapes.flatMap(([nom, k]) => (j[k] !== undefined ? [h('dt', {}, nom), h('dd', {}, formaterDuree(j[k] ?? 0))] : [])),
+    this.ouvrir(h('div', { class: 'modale fin file', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'L’Arbre-Monde s’éveille' },
+      h('p', { class: 'surtitre', style: '--i:0' }, 'Fin'),
+      h('h2', { style: '--i:1' }, 'L’Arbre-Monde s’éveille'),
+      h('p', { style: '--i:2' }, 'Sous chaque forêt, chaque prairie et chaque ville, un seul réseau respire désormais. Il se souvient de tous les fils que tu as tissés, du premier Hyphe jusqu’au dernier Renouveau. Merci d’avoir joué.'),
+      h('dl', { class: 'stats', style: '--i:3' }, ...etapes.flatMap(([nom, k]) => (j[k] !== undefined ? [h('dt', {}, nom), h('dd', {}, formaterDuree(j[k] ?? 0))] : [])),
         h('dt', {}, 'Nutriments récoltés'), h('dd', {}, formater(e.totalTout, e.options.notation)),
         h('dt', {}, 'Lucioles attrapées'), h('dd', {}, String(e.stats.lucioles))),
-      h('div', { class: 'boutons' }, h('button', { class: 'principal', onclick: suite }, 'Continuer à faire pousser'))), suite, 'fin-fond');
+      // En dernier : ce qui attend encore le joueur.
+      h('div', { class: 'boutons', style: '--i:4' }, h('button', { class: 'principal', onclick: suite }, 'Continuer à faire pousser'))), suite, 'fin-fond');
   }
 }

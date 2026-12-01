@@ -1,7 +1,7 @@
 import { acheterAmelioration, acheterToutesAmeliorations, ameliorationVisible } from '../../core/actions';
 import { sansAmeliorations } from '../../core/bilan';
 import { AMELIORATIONS } from '../../core/donnees/ameliorations';
-import { type Contexte, fmt, type Panneau } from '../contexte';
+import { type Contexte, fmt, manque, type Panneau } from '../contexte';
 import { basculer, desactiver, h, texte } from '../dom';
 import { ICONE_SAVOIR } from '../icones';
 
@@ -20,6 +20,12 @@ export class PanneauSavoirs implements Panneau {
   constructor(private c: Contexte) {
     this.toutBtn = h('button', { class: 'secondaire', onclick: () => { if (acheterToutesAmeliorations(c.s.e) > 0) { c.son.achat(); c.agir(); } } }, 'Tout apprendre');
     this.racine = h('div', {}, h('div', { class: 'entete-panneau' }, h('h2', {}, 'Savoirs du sol'), this.toutBtn), this.vide, this.grille);
+  }
+
+  refus(b: HTMLElement): string | null {
+    if (b === this.toutBtn) return 'Aucun savoir à ta portée pour l’instant.';
+    const a = AMELIORATIONS.find((x) => this.cartes.get(x.id)?.b === b);
+    return a ? manque(this.c, a.cout - this.c.s.e.nutriments, 'nutriments', a.nom) : null;
   }
 
   visible(): boolean {

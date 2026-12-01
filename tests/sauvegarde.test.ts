@@ -125,6 +125,32 @@ describe('sauvegarde', () => {
     expect(migrer({ nutriments: 5 })['version']).toBe(VERSION_SAUVEGARDE);
     expect(assainir({ nutriments: 5 }).nutriments).toBe(5);
   });
+  it('migration 1 → 2 : une partie déjà commencée ne revoit pas le premier geste guidé', () => {
+    const ancienne = { ...partieAvancee(), version: 1 } as Record<string, unknown>;
+    delete ancienne['guideFait'];
+    expect(migrer(ancienne)).toMatchObject({ version: 2, guideFait: true });
+    const lu = assainir(ancienne);
+    expect(lu.guideFait).toBe(true);
+    expect(lu.version).toBe(VERSION_SAUVEGARDE);
+    expect(lu.spores).toBe(ancienne['spores']);
+    // Un seul clic, ou la moindre récolte, suffit à prouver que le joueur sait jouer.
+    expect(migrer({ version: 1, stats: { clics: 1 } })['guideFait']).toBe(true);
+    expect(migrer({ version: 1, totalTout: 3 })['guideFait']).toBe(true);
+    expect(migrer({ version: 1, achetes: [0, 2] })['guideFait']).toBe(true);
+  });
+  it('migration 1 → 2 : une partie jamais jouée garde son guide, et le drapeau survit à la sauvegarde', () => {
+    const neuve = { ...nouvelEtat(0, 3), version: 1 } as Record<string, unknown>;
+    delete neuve['guideFait'];
+    expect(migrer(neuve)['guideFait']).toBe(false);
+    expect(assainir(neuve).guideFait).toBe(false);
+    expect(migrer({})['guideFait']).toBe(false);
+    const e = nouvelEtat(0, 3);
+    expect(e.guideFait).toBe(false);
+    e.guideFait = true;
+    expect(deserialiser(serialiser(e))?.guideFait).toBe(true);
+    // Valeur abîmée : on retombe sur « pas encore fait », jamais sur un plantage.
+    expect(assainir({ version: 2, guideFait: 'oui' }).guideFait).toBe(false);
+  });
   it('refuse une version future inconnue sans planter', () => {
     expect(() => migrer({ version: VERSION_SAUVEGARDE + 5 })).not.toThrow();
   });

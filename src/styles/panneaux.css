@@ -14,7 +14,11 @@
 .liste-etages { display: grid; gap: 10px; }
 .etage { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 12px; border-radius: var(--rayon); background: var(--carte); border: 1px solid var(--bord); position: relative; overflow: hidden; }
 .etage::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); opacity: 0.6; }
-.etage.interdit { opacity: 0.45; filter: grayscale(0.7); }
+/* Étage interdit par l'épreuve : contour en pointillés, icône éteinte, et le bouton le dit en toutes lettres. */
+.etage.interdit { border-style: dashed; }
+.etage.interdit::before { opacity: 0.15; }
+.etage.interdit .icone { filter: grayscale(1); opacity: 0.5; }
+.etage.interdit :is(h3, .chiffres, .chiffres .prod) { color: var(--doux); }
 .etage .icone { width: 52px; height: 52px; padding: 9px; border-radius: 14px; color: var(--accent); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), #0a1222; border: 1px solid var(--bord); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent)); }
 .etage .icone svg { width: 100%; height: 100%; }
 .etage h3 { font-size: 17px; }
@@ -47,6 +51,8 @@
 .prestige.spores { background: linear-gradient(180deg, #d4bcff, var(--violet)); box-shadow: 0 8px 30px -10px var(--violet); }
 .prestige.ambre { background: linear-gradient(180deg, #ffd59a, var(--ambre)); box-shadow: 0 8px 30px -10px var(--ambre); }
 .prestige.graine { background: linear-gradient(180deg, #ffffff, var(--or)); box-shadow: 0 8px 30px -10px var(--or); }
+/* Recommencement pas encore possible : bouton éteint, texte lisible, contour en pointillés. */
+button.prestige:is(:disabled, [aria-disabled="true"]) { background: #131d34; color: var(--doux); border: 1px dashed rgba(147, 167, 184, 0.45); box-shadow: none; }
 
 /* Arbre des spores */
 .arbre { position: relative; width: 100%; max-width: 480px; margin: 0 auto; }
@@ -56,10 +62,12 @@
 .noeud { position: absolute; transform: translate(-50%, -50%); width: 17%; aspect-ratio: 1; border-radius: 50%; padding: 4px; display: grid; place-content: center; gap: 2px; text-align: center; background: #0d1528; border: 1.5px solid rgba(180, 140, 255, 0.25); color: var(--doux); font-size: 10px; line-height: 1.1; }
 .noeud .nom { font-weight: 800; }
 .noeud .cout { color: var(--violet); font-weight: 800; }
-.noeud.dispo { border-color: rgba(180, 140, 255, 0.6); color: var(--texte); }
+.noeud.dispo { border-style: solid; border-color: rgba(180, 140, 255, 0.6); color: var(--texte); }
 .noeud.abordable { box-shadow: 0 0 18px -2px var(--violet); animation: battre 1.8s ease-in-out infinite; }
-.noeud.acquis { background: radial-gradient(circle at 50% 35%, #cdb3ff, #6c49c2); color: #120a26; border-color: #e4d6ff; opacity: 1; }
+.noeud.acquis { background: radial-gradient(circle at 50% 35%, #e0d0ff, #9a7be6); color: #120a26; border-style: solid; border-color: #efe6ff; }
 .noeud.acquis .cout { display: none; }
+/* Talent éveillé : une coche, pas seulement une couleur. */
+.noeud.acquis::after { content: '✓'; font-weight: 800; font-size: 1.3em; line-height: 1; }
 @keyframes battre { 50% { box-shadow: 0 0 28px 2px var(--violet); } }
 
 /* Ambre et éternels */
@@ -69,7 +77,7 @@
 .ligne-ambre p { margin: 3px 0 0; font-size: 13px; color: #b9c9d4; }
 .ligne-ambre .niveau { font-family: var(--corps); font-size: 12px; color: var(--ambre); font-weight: 800; }
 .ligne-ambre .acheter { min-width: 110px; }
-.ligne-ambre.max { opacity: 0.7; }
+.ligne-ambre.max { background: transparent; border-style: dashed; }
 .eternel.final { border-color: rgba(255, 241, 193, 0.5); background: linear-gradient(135deg, rgba(255, 241, 193, 0.12), var(--carte)); }
 .eternel.final h3 { color: var(--or); }
 
@@ -82,10 +90,13 @@
 
 /* Succès */
 .grille-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.badge { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px dashed var(--bord); opacity: 0.5; }
-.badge h3 { font-size: 14px; }
+/* Succès à venir : pointillés et texte doux (lisible) ; succès obtenu : trait plein, fond doré et coche. */
+.badge { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(150, 190, 230, 0.3); }
+.badge h3 { font-size: 14px; color: var(--doux); }
 .badge p { margin: 4px 0 0; font-size: 12px; color: var(--doux); }
-.badge.obtenu { opacity: 1; border-style: solid; border-color: rgba(255, 200, 90, 0.45); background: linear-gradient(135deg, rgba(255, 200, 90, 0.12), var(--carte)); }
+.badge.obtenu { border-style: solid; border-color: rgba(255, 200, 90, 0.45); background: linear-gradient(135deg, rgba(255, 200, 90, 0.12), var(--carte)); }
+.badge.obtenu h3 { color: var(--texte); }
+.badge.obtenu h3::before { content: '✓ '; color: #ffd38a; }
 
 /* Options */
 .panneau-options section { margin: 16px 0; padding: 14px; border-radius: var(--rayon); background: var(--carte); border: 1px solid var(--bord); }
