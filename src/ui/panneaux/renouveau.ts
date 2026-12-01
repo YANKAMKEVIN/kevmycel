@@ -2,7 +2,7 @@ import { acheterEternel } from '../../core/actions';
 import { ETERNELS } from '../../core/donnees/eternels';
 import { EQ } from '../../core/equilibrage';
 import { gainGraines, renaitre } from '../../core/prestige';
-import { type Contexte, fmt, type Panneau } from '../contexte';
+import { type Contexte, fmt, manque, type Panneau } from '../contexte';
 import { basculer, desactiver, h, texte } from '../dom';
 import { ICONE_GRAINE } from '../icones';
 
@@ -50,10 +50,20 @@ export class PanneauRenouveau implements Panneau {
     const g = gainGraines(e, this.c.s.bilan);
     if (g < 1) return;
     if (e.renouveaux === 0 && !(await this.c.confirmer('Premier Renouveau', `La forêt entière va renaître. Tu gagnes ${fmt(this.c, g)} graine${g > 1 ? 's' : ''} d’éternité ; l’ambre et ses bienfaits sont perdus.`, 'Renaître'))) return;
+    const avant = { duree: e.stats.tempsRenouveau, reserve: e.graines };
     renaitre(e);
-    this.c.son.prestige();
-    this.c.notifier(`Renouveau : +${fmt(this.c, g)} graines d’éternité`, 'prestige');
+    this.c.feter({ genre: 'renouveau', gain: g, ...avant });
     this.c.agir();
+  }
+
+  refus(b: HTMLElement): string | null {
+    const e = this.c.s.e;
+    if (b === this.bouton) return this.detail.textContent;
+    const x = ETERNELS.find((y) => this.lignes.get(y.id)?.b === b);
+    if (!x) return null;
+    if (e.eternels.includes(x.id)) return `${x.nom} : déjà acquis.`;
+    if (x.requiertDefis && e.defisFinis.length < x.requiertDefis) return `Il faut d’abord surmonter les ${x.requiertDefis} épreuves (${e.defisFinis.length} pour l’instant).`;
+    return manque(this.c, x.cout - e.graines, 'graines', x.nom);
   }
 
   visible(): boolean {
@@ -72,7 +82,7 @@ export class PanneauRenouveau implements Panneau {
     texte(this.gain, g >= 1 ? `+${fmt(this.c, g)}` : '');
     desactiver(this.bouton, g < 1);
     texte(this.detail, g < 1 ? `Récolte ${fmt(this.c, EQ.seuilGraine)} nutriments depuis le dernier Renouveau (${fmt(this.c, e.totalRenouveau)} pour l’instant).` : `${e.renouveaux} Renouveau${e.renouveaux > 1 ? 'x' : ''} jusqu’ici.`);
-    texte(this.solde, `${fmt(this.c, e.graines)} graines d’éternité · épreuves surmontées : ${e.defisFinis.length}/8`);
+    texte(this.solde, `${fmt(this.c, e.graines)} ${e.graines >= 2 ? 'graines' : 'graine'} d’éternité · épreuves surmontées : ${e.defisFinis.length}/8`);
     for (const x of ETERNELS) {
       const l = this.lignes.get(x.id);
       if (!l) continue;

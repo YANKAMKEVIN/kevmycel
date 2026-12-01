@@ -44,6 +44,13 @@ export class PanneauEpreuves implements Panneau {
     if (entrerDefi(e, id)) this.c.agir();
   }
 
+  refus(b: HTMLElement): string | null {
+    const e = this.c.s.e;
+    const d = DEFIS.find((x) => this.cartes.get(x.id)?.b === b);
+    if (!d) return null;
+    return e.defisFinis.includes(d.id) ? `${d.nom} est déjà surmontée : sa récompense est acquise.` : 'Termine ou abandonne d’abord l’épreuve en cours.';
+  }
+
   visible(): boolean {
     return epreuvesDebloquees(this.c.s.e);
   }

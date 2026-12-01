@@ -5,6 +5,7 @@ import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
 import './styles/base.css';
 import './styles/panneaux.css';
+import './styles/grille.css';
 import { jouer, nouvelleMemoire } from './core/bot';
 import type { Stockage } from './core/sauvegarde';
 import { Session } from './session';
@@ -32,11 +33,15 @@ const ui = new Interface(racine, session);
 // Écran titre
 const nouvelle = session.sourceChargement === 'nouvelle';
 const titre = h('div', { class: 'titre', role: 'dialog', 'aria-label': 'Kevmycel' },
-  h('div', { class: 'logo' }, h('p', { class: 'surtitre' }, 'Kevin Creations présente'), h('h1', {}, 'Kevmycel'), h('p', { class: 'soustitre' }, 'Le réseau d’en dessous')),
-  h('p', { class: 'pitch' }, 'Sous la forêt endormie, un fil blanc s’éveille. Tisse le plus grand réseau vivant du monde, fleuris, renais, jusqu’à éveiller l’Arbre-Monde.'),
-  h('button', { class: 'principal entrer', 'data-testid': 'entrer', onclick: (ev: Event) => entrer((ev as MouseEvent).detail === 0) }, nouvelle ? 'Entrer dans le sous-bois' : 'Reprendre ma forêt'),
-  session.sourceChargement === 'secours' ? h('p', { class: 'alerte-sauvegarde' }, 'La dernière sauvegarde était abîmée : la copie de secours a été chargée.') : null,
-  session.versionFuture ? h('p', { class: 'alerte-sauvegarde', 'data-testid': 'version-future' }, 'Ta partie vient d’une version plus récente du jeu. Recharge la page pour la retrouver : rien ne sera écrasé d’ici là.') : null);
+  // Ni logo de studio ni mur de texte : le nom, une phrase, et un seul gros bouton sous le pouce.
+  h('div', { class: 'tete' },
+    h('div', { class: 'logo' }, h('h1', {}, 'Kevmycel'), h('p', { class: 'soustitre' }, 'Le réseau d’en dessous')),
+    h('p', { class: 'pitch' }, 'Tisse le plus grand réseau vivant du monde, jusqu’à éveiller l’Arbre-Monde.')),
+  h('div', { class: 'appel' },
+    h('button', { class: 'principal entrer', 'data-testid': 'entrer', onclick: (ev: Event) => entrer((ev as MouseEvent).detail === 0) }, nouvelle ? 'Entrer dans le sous-bois' : 'Reprendre ma forêt')),
+  h('div', { class: 'pied' },
+    session.sourceChargement === 'secours' ? h('p', { class: 'alerte-sauvegarde' }, 'La dernière sauvegarde était abîmée : la copie de secours a été chargée.') : null,
+    session.versionFuture ? h('p', { class: 'alerte-sauvegarde', 'data-testid': 'version-future' }, 'Ta partie vient d’une version plus récente du jeu. Recharge la page pour la retrouver : rien ne sera écrasé d’ici là.') : null));
 racine.append(titre);
 ui.titre(true);
 // Au clavier, Entrée ou Espace entrent directement, sans aller chercher le bouton avec Tab.

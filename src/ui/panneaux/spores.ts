@@ -3,7 +3,7 @@ import { TALENTS } from '../../core/donnees/talents';
 import { EQ } from '../../core/equilibrage';
 import { formaterDuree } from '../../core/nombres';
 import { gainSpores, sporuler } from '../../core/prestige';
-import { type Contexte, fmt, type Panneau } from '../contexte';
+import { type Contexte, fmt, manque, type Panneau } from '../contexte';
 import { basculer, desactiver, h, texte } from '../dom';
 import { ICONE_SPORE } from '../icones';
 
@@ -68,10 +68,22 @@ export class PanneauSpores implements Panneau {
     const g = gainSpores(e, this.c.s.bilan);
     if (g < 1) return;
     if (e.sporulations === 0 && !(await this.c.confirmer('Première sporulation', `Ton réseau va se dissoudre pour libérer ${fmt(this.c, g)} spore${g > 1 ? 's' : ''}. Les étages et les savoirs repartent de zéro, les spores restent.`, 'Libérer les spores'))) return;
+    const avant = { duree: e.stats.tempsRun, reserve: e.spores };
     sporuler(e);
-    this.c.son.prestige();
-    this.c.notifier(`+${fmt(this.c, g)} spores libérées`, 'prestige');
+    this.c.feter({ genre: 'sporulation', gain: g, ...avant });
     this.c.agir();
+  }
+
+  refus(b: HTMLElement): string | null {
+    const e = this.c.s.e;
+    if (b === this.bouton) return this.detail.textContent;
+    if (b === this.toutBtn) return 'Aucun talent à ta portée pour l’instant.';
+    const t = TALENTS.find((x) => this.noeuds.get(x.id) === b);
+    if (!t) return null;
+    if (e.talents.includes(t.id)) return `${t.nom} est déjà éveillé.`;
+    const parent = t.parents.map((p) => TALENTS.find((x) => x.id === p)).find((p) => p && !e.talents.includes(p.id));
+    if (parent) return `Éveille d’abord ${parent.nom}.`;
+    return manque(this.c, t.cout - e.spores, 'spores', t.nom);
   }
 
   visible(): boolean {
