@@ -2,7 +2,7 @@ import { NB_TIERS } from './donnees/producteurs';
 import { EQ } from './equilibrage';
 import type { EtatJeu } from './types';
 
-export const VERSION_SAUVEGARDE = 1;
+export const VERSION_SAUVEGARDE = 2;
 
 export function nouvelEtat(maintenant: number = Date.now(), graine: number = (maintenant % 2147483647) | 1): EtatJeu {
   return {
@@ -41,6 +41,7 @@ export function nouvelEtat(maintenant: number = Date.now(), graine: number = (ma
     },
     horodatage: maintenant,
     fini: false,
+    guideFait: false,
   };
 }
 

@@ -38,7 +38,16 @@ export function empreinte(s: string): string {
 /** Migrations successives : MIGRATIONS[n] transforme la version n en n+1. */
 export const MIGRATIONS: Record<number, (d: Record<string, unknown>) => Record<string, unknown>> = {
   0: (d) => ({ ...d, version: 1 }),
+  // Version 2 : drapeau du premier geste guidé. Une partie déjà commencée n’a plus besoin de la main fantôme.
+  1: (d) => ({ ...d, version: 2, guideFait: dejaJoue(d) }),
 };
+
+/** Vrai si la partie (d’un format antérieur au guide) a déjà vu un geste du joueur ou la moindre récolte. */
+function dejaJoue(d: Record<string, unknown>): boolean {
+  const stats = (d['stats'] ?? {}) as Record<string, unknown>;
+  const positif = (v: unknown): boolean => typeof v === 'number' && v > 0;
+  return positif(stats['clics']) || positif(d['totalTout']) || (Array.isArray(d['achetes']) && d['achetes'].some(positif));
+}
 
 export function migrer(d: Record<string, unknown>): Record<string, unknown> {
   let v = typeof d['version'] === 'number' ? (d['version'] as number) : 0;
@@ -102,6 +111,7 @@ export function assainir(brut: unknown, maintenant = Date.now()): EtatJeu {
   }
   e.horodatage = nombre(d['horodatage'], maintenant);
   e.fini = d['fini'] === true;
+  e.guideFait = d['guideFait'] === true;
   return e;
 }
 
