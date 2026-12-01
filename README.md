@@ -24,11 +24,21 @@ En plus : lucioles dorées à attraper (bonus temporaires), 41 succès (+3 % de 
 
 Un joueur humain, qui ne joue pas en continu et qui optimise moins que le bot, mettra plutôt **30 à 45 heures**.
 
+## Premières secondes et lisibilité (grille « top 10 mobile »)
+
+Le jeu suit une grille de qualité tirée des jeux mobiles les plus téléchargés, vérifiée à chaque PR par `e2e/grille.spec.ts` sur deux téléphones debout (412 × 915 et 360 × 640).
+
+- **Accueil** : ni logo de studio ni mur de texte ; le nom, une phrase, et un seul gros bouton (288 × 60 px) centré à 75,5 % de la hauteur, sous le pouce. « Entrer dans le sous-bois » devient « Reprendre ma forêt » au retour.
+- **Un toucher avant de jouer**, puis un **premier geste guidé** : une main fantôme désigne le grand champignon, puis le bouton de la première Hyphe. La cible reste éclairée, le reste s’assombrit, on touche à travers la main. Une fois la première Hyphe plantée, le guide ne revient plus (`guideFait` dans la sauvegarde, format 2 ; une partie déjà commencée ne le voit jamais). Règles dans `src/core/guide.ts`, affichage dans `src/ui/guide.ts`.
+- **Aucun toucher sans réponse** : un bouton indisponible tressaille et dit ce qu’il manque (« Il manque 18 nutriments pour Hyphe. », « Éveille d’abord Germe. »).
+- **Réussites fêtées** (`src/core/eloge.ts`, `src/ui/eloge.ts`) : à chaque sporulation, Floraison, Renouveau ou épreuve surmontée faite à la main, une carte se pose sur la scène sans arrêter le jeu. Huit titres qui tournent, une phrase qui nomme la performance, le gain, puis la prochaine récompense en dernier ; les lignes arrivent une à une toutes les 300 ms (d’un coup si le système demande moins de mouvement). L’écran de fin arrive de la même façon.
+- **Lisibilité** : tout texte tient 4,5:1, boutons indisponibles compris (plus d’opacité qui éteint les prix). Jamais la couleur seule : pointillés pour l’indisponible, coche pour un talent éveillé ou un succès obtenu, « Interdit » écrit sur un étage fermé par une épreuve. Les cinq teintes du jeu restent distinctes en protanopie, deutéranopie et tritanopie (ΔE ≥ 10, `tests/palette.test.ts`).
+
 ## Technique
 
 - **TypeScript strict**, modules séparés : `src/core` (moteur pur, sans DOM), `src/ui` (scène canvas et panneaux), `src/session.ts` (boucle à pas fixe de 0,1 s).
 - **Données du jeu** dans `src/core/donnees`, constantes d’équilibrage dans `src/core/equilibrage.ts`.
-- **Sauvegarde versionnée** : enveloppe avec numéro de version et empreinte FNV-1a, migrations successives, assainissement champ par champ, copie de secours automatique, export/import par code `KM1:…`. Sauvegarde toutes les 15 s, à la fermeture et juste après un rattrapage d’absence ; si le stockage est plein, la copie de secours est sacrifiée pour garder la partie, et le joueur est prévenu si la sauvegarde échoue.
+- **Sauvegarde versionnée** (format 2) : enveloppe avec numéro de version et empreinte FNV-1a, migrations successives testées, assainissement champ par champ, copie de secours automatique, export/import par code `KM1:…`. Sauvegarde toutes les 15 s, à la fermeture et juste après un rattrapage d’absence ; si le stockage est plein, la copie de secours est sacrifiée pour garder la partie, et le joueur est prévenu si la sauvegarde échoue.
 - **Hors ligne** : rattrapage par paliers (2 000 au plus) : sur chaque palier, la cascade d’étages est résolue exactement (solution polynomiale, nutriments intégrés par Gauss-Legendre), puis les automates achètent. Le résultat est comparé dans les tests à une simulation pas à pas de 0,1 s (écart < 2 % sur une heure avec automates, < 0,1 % sans) ; `npx tsx outils/rattrapage.ts` montre l’écart à plusieurs moments de la partie. Onglet caché = simulation en pause puis rattrapage au retour ; une horloge qui recule ne donne rien.
 - **Générosité hors ligne** (choix d’équilibrage, à confirmer par Kevin) : 6 h à 50 % au départ, jusqu’à 30 h à 100 % avec les bienfaits ; automates actifs pendant l’absence. L’ancien rattrapage (pas d’Euler de 54 s) sous-estimait la cascade ; avec le calcul exact, la campagne à 2 h de jeu par jour finit en 2,6 jours calendaires au lieu de 3,6. Le taux lui-même n’a pas changé.
 - **Performance mobile** : couches fixes de la scène pré-rendues hors écran, fils du réseau tracés depuis des `Path2D` construits au redimensionnement, allocations minimales par image (particules recyclées, dégradés en cache), densité de pixels plafonnée à 1,5 sur téléphone, texte rafraîchi 8 fois par seconde seulement, particules plafonnées, `prefers-reduced-motion` respecté.
@@ -39,9 +49,9 @@ Un joueur humain, qui ne joue pas en continu et qui optimise moins que le bot, m
 ```bash
 npm run typecheck   # types stricts
 npm run lint        # ESLint (garde-fou : 400 lignes maximum par fichier)
-npm test            # 122 tests Vitest, dont les deux campagnes du bot et le rattrapage contre la simulation pas à pas
+npm test            # 154 tests Vitest, dont les deux campagnes du bot et le rattrapage contre la simulation pas à pas
 npm run bot         # les campagnes seules : le bot joue jusqu’à l’éveil
-npm run e2e         # 58 parcours Playwright sur mobile (Pixel 7) et ordinateur (PORT=5555 pour changer de port)
+npm run e2e         # 66 parcours Playwright sur mobile (Pixel 7) et ordinateur (PORT=5555 pour changer de port)
 ```
 
 La **campagne** (`tests/campagne.test.ts`) fait jouer une partie entière au bot et bloque la CI si la durée de vie sort des bornes (fin entre 20 h et 40 h, première spore entre 8 et 25 min, etc.). Une seconde campagne (`tests/campagne-absences.test.ts`) joue par séances de 2 h entrecoupées d’absences de 10 h, avec sauvegarde et rechargement à chaque pause : elle prouve que rien ne bloque et mesure la durée calendaire (environ 2,6 jours).
@@ -50,7 +60,7 @@ Les parcours navigateur vont du titre à l’écran de fin (puis ouvrent les 8 �
 
 **Clavier et doigt** (`e2e/clavier-tactile.spec.ts`) : Entrée sur l’écran titre, une pulsation par appui (une touche maintenue ne clique pas toute seule), Échap ferme les fenêtres et Tab reste piégé dedans, le focus revient au bouton d’origine, boutons d’achat annoncés au lecteur d’écran, toute cible fait au moins 44 px sur téléphone, le jeu derrière l’écran titre ou une fenêtre est inerte, et le focus reste sur un bouton d’achat devenu trop cher (indisponible, `aria-disabled`, au lieu de retomber au début de la page). Les parcours vérifient aussi qu’à 320 et 360 px de large et sur un téléphone couché, rien ne sort du cadre. Avant tout parcours, `e2e/serveur.ts` vérifie que le serveur lancé sert bien Kevmycel.
 
-**Captures de référence** (`e2e/captures.spec.ts`) : 10 écrans par profil, horloge du navigateur figée, scène animée masquée, comparés à `e2e/captures.spec.ts-snapshots` (tolérance 1 %). Après un changement visuel voulu : `npx playwright test e2e/captures.spec.ts --update-snapshots`.
+**Captures de référence** (`e2e/captures.spec.ts`) : 10 écrans par profil, horloge du navigateur figée, scène animée masquée (rendue invisible sur l’écran titre, que le masque cacherait), comparés à `e2e/captures.spec.ts-snapshots` (tolérance 1 %). Après un changement visuel voulu : `npx playwright test e2e/captures.spec.ts --update-snapshots`.
 
 **Mesure de performance** (`e2e/perf.spec.ts`) : en fin de partie, sur 4 s, processeur ralenti 4 fois sur le profil mobile ; elle note images par seconde, temps de calcul par image, occupation, allocations et croissance de la mémoire (ligne `[perf]` du journal, `perf.json` joint au rapport) et bloque si le calcul par image, les allocations ou la mémoire dérapent. Sans carte graphique, Chromium dessine au processeur : ce n’est pas une mesure sur un vrai téléphone.
 

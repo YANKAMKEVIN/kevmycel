@@ -1,7 +1,7 @@
 {
   "name": "kevmycel",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Kevmycel : le réseau d'en dessous. Jeu incrémental original, long format, mobile et ordinateur.",
   "scripts": {
