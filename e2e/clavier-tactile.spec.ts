@@ -283,3 +283,17 @@ test.describe('écran tactile', () => {
     expect(petites).toEqual([]);
   });
 });
+
+test('glisser ou tapoter sur le panneau ne surligne aucun texte', async ({ page }) => {
+  await ouvrir(page);
+  const consigne = page.locator('#panneau p, .panneau p, p').filter({ hasText: /\w{4,}/ }).first();
+  const boite = (await consigne.boundingBox())!;
+  await page.evaluate(() => getSelection()?.removeAllRanges());
+  // Balayage du doigt en travers de la consigne, puis tapotements rapides (un triple appui choisit un paragraphe)
+  await page.mouse.move(boite.x + 4, boite.y + boite.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(boite.x + boite.width - 4, boite.y + boite.height / 2, { steps: 10 });
+  await page.mouse.up();
+  await consigne.click({ clickCount: 3 });
+  expect(await page.evaluate(() => getSelection()?.toString() ?? '')).toBe('');
+});
