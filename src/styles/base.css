@@ -161,3 +161,7 @@ button:is(:disabled, [aria-disabled="true"]) { color: var(--doux); border-style:
 .natif .barre { backdrop-filter: none; background: rgba(7, 11, 22, 0.94); }
 .natif .modale-fond { backdrop-filter: none; background: rgba(3, 5, 12, 0.86); }
 .natif .titre { backdrop-filter: none; background: radial-gradient(90% 70% at 50% 45%, rgba(10, 18, 40, 0.86), rgba(5, 8, 18, 0.98) 75%); }
+
+/* Un jeu, pas une page web : glisser le doigt ne surligne pas le texte (les champs de saisie restent sélectionnables). */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
