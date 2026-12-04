@@ -9,24 +9,37 @@ const jeton = (nom: string) => {
   if (!m) throw new Error(`jeton introuvable : ${nom}`);
   return hex(m[1] as string);
 };
-/** Les fonds opaques du jeu : nuit, panneau, fenêtre, carte la plus claire, halo du haut de l’écran. */
-const FONDS = [jeton('fond'), jeton('fond-2'), hex('#14213d'), hex('#192640'), hex('#13204a')];
+/** Les fonds d’humus : le sol en coupe et sa variante, où vivent les teintes claires. */
+const HUMUS = [jeton('fond'), jeton('fond-2')];
+/** Les papiers de la planche : la feuille et le papier clair des étiquettes et des fiches. */
+const PAPIERS = [jeton('papier'), jeton('papier-clair')];
 /** Les teintes qui portent un sens : une par couche du jeu (menthe, violet, ambre, or), et le rose des épreuves. */
 const TEINTES = ['menthe', 'violet', 'ambre', 'or', 'rose'] as const;
 const DALTONISMES: Deficiency[] = ['protanopie', 'deutéranopie', 'tritanopie'];
 
 describe('palette : lisibilité', () => {
-  it('textes et teintes tiennent 4,5:1 sur tous les fonds sombres', () => {
-    for (const fond of FONDS) {
+  it('la palette de la planche est celle de la direction : humus, bioluminescence, papier, violet de chapeau', () => {
+    expect(jeton('fond')).toEqual(hex('#0D1A17'));
+    expect(jeton('menthe')).toEqual(hex('#4FE0B5'));
+    expect(jeton('papier')).toEqual(hex('#E9E2CF'));
+    expect(jeton('encre-violet')).toEqual(hex('#7A4B8C'));
+  });
+  it('sur l’humus, textes et teintes claires tiennent 4,5:1', () => {
+    for (const fond of HUMUS) {
       for (const nom of ['texte', 'doux', ...TEINTES]) {
         expect(contrast(jeton(nom), fond), `${nom} sur ${fond.join(',')}`).toBeGreaterThanOrEqual(4.5);
       }
     }
   });
-  it('l’encre sombre des boutons d’action tient 4,5:1 sur chaque teinte', () => {
-    for (const nom of TEINTES) expect(contrast(hex('#06121a'), jeton(nom)), nom).toBeGreaterThanOrEqual(4.5);
-    // Talent éveillé : encre sombre sur le violet le plus foncé du dégradé.
-    expect(contrast(hex('#120a26'), hex('#9a7be6'))).toBeGreaterThanOrEqual(4.5);
+  it('sur le papier, l’encre, l’encre douce et l’encre de chaque teinte tiennent 4,5:1', () => {
+    for (const papier of PAPIERS) {
+      for (const nom of ['encre', 'encre-douce', ...TEINTES.map((t) => `encre-${t}`)]) {
+        expect(contrast(jeton(nom), papier), `${nom} sur ${papier.join(',')}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+  it('les étiquettes pleines restent lisibles : papier sur l’encre de chaque teinte', () => {
+    for (const nom of ['encre', 'encre-violet', 'encre-ambre', 'encre-or']) expect(contrast(jeton('papier'), jeton(nom)), nom).toBeGreaterThanOrEqual(4.5);
   });
   it('ni blanc pur en fond, ni noir pur en texte', () => {
     expect(base).not.toMatch(/--fond(-2)?:\s*#fff(fff)?\b/i);

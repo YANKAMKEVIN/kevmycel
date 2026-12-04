@@ -89,7 +89,7 @@ test('la partie survit à un rechargement, et l’absence est rattrapée', async
     localStorage.setItem('kevmycel.sauvegarde', JSON.stringify(env));
   });
   await page.reload();
-  await expect(page.getByTestId('entrer')).toHaveText('Reprendre ma forêt');
+  await expect(page.getByTestId('entrer')).toHaveText('Reprendre ma culture');
   await page.getByTestId('entrer').click();
   await expect(page.getByRole('dialog', { name: 'Pendant ton absence' })).toBeVisible();
   await page.getByRole('button', { name: 'Reprendre', exact: true }).click();
@@ -111,7 +111,7 @@ test('une sauvegarde abîmée retombe sur la copie de secours', async ({ page })
   });
   await page.reload();
   await expect(page.locator('.alerte-sauvegarde')).toBeVisible();
-  await expect(page.getByTestId('entrer')).toHaveText('Reprendre ma forêt');
+  await expect(page.getByTestId('entrer')).toHaveText('Reprendre ma culture');
 });
 
 test('export puis import d’une partie', async ({ page }) => {

@@ -1,124 +1,134 @@
-.entete-panneau { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 12px; }
-.contenu h2 { font-size: 22px; }
-.contenu > div > h2 { margin-bottom: 10px; }
-.astuce { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); color: #cfe2dd; font-size: 14px; line-height: 1.5; }
+/* La feuille de la planche : titres à filet double, figures numérotées, notes en marge. */
+.entete-panneau { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 2px 0 12px; padding-bottom: 8px; border-bottom: 3px double var(--encre); }
+.contenu h2 { font-size: 24px; font-weight: 800; }
+.contenu > div > h2 { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 3px double var(--encre); }
+/* Consigne : une note de naturaliste en marge de la planche, pas une bulle. */
+.astuce { margin: 0 0 14px; padding: 2px 0 2px 12px; border-left: 2px solid var(--accent-encre); font-family: var(--titre); font-style: italic; font-size: 15px; line-height: 1.45; color: var(--encre); }
+.astuce::before { content: 'N. B. '; font-style: normal; font-weight: 600; font-size: 12px; letter-spacing: 0.08em; color: var(--accent-encre); }
 .vide, .solde, .detail { color: var(--doux); font-size: 14px; line-height: 1.5; }
-.solde { font-weight: 800; color: var(--texte); margin: 6px 0 12px; }
+.solde { font-family: var(--titre); font-style: italic; font-weight: 600; font-size: 15px; color: var(--texte); margin: 6px 0 12px; }
 
-/* Choix de quantité */
-.modes { display: flex; background: var(--carte); border: 1px solid var(--bord); border-radius: 12px; padding: 3px; }
-.mode { border: 0; background: transparent; padding: 6px 12px; border-radius: 9px; font-weight: 800; color: var(--doux); font-size: 13px; }
-.mode.actif { background: var(--accent); color: #06121a; }
+/* Choix de quantité : l’échelle de la planche. */
+.modes { display: flex; align-items: stretch; border: 1.5px solid var(--encre); background: var(--papier-clair); }
+.mode { border: 0; border-radius: 0; background: transparent; padding: 6px 12px; font-family: var(--titre); font-weight: 600; color: var(--encre-douce); font-size: 14px; }
+.mode + .mode { border-left: 1px solid var(--filet); }
+.mode.actif { background: var(--encre); color: var(--papier); }
 
-/* Étages du réseau */
-.liste-etages { display: grid; gap: 10px; }
-.etage { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 12px; border-radius: var(--rayon); background: var(--carte); border: 1px solid var(--bord); position: relative; overflow: hidden; }
-.etage::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); opacity: 0.6; }
+/* Étages du réseau : des figures numérotées, séparées par un filet. */
+.liste-etages { display: grid; counter-reset: figure; }
+.etage { display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 12px; padding: 14px 4px 14px 0; border: 0 solid var(--filet); border-bottom-width: 1px; position: relative; counter-increment: figure; }
+.etage:last-child { border-bottom-width: 0; }
 /* Étage interdit par l'épreuve : contour en pointillés, icône éteinte, et le bouton le dit en toutes lettres. */
 .etage.interdit { border-style: dashed; }
-.etage.interdit::before { opacity: 0.15; }
 .etage.interdit .icone { filter: grayscale(1); opacity: 0.5; }
 .etage.interdit :is(h3, .chiffres, .chiffres .prod) { color: var(--doux); }
-.etage .icone { width: 52px; height: 52px; padding: 9px; border-radius: 14px; color: var(--accent); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), #0a1222; border: 1px solid var(--bord); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent)); }
-.etage .icone svg { width: 100%; height: 100%; }
-.etage h3 { font-size: 17px; }
-.etage .lore { margin: 2px 0 6px; font-size: 12.5px; color: var(--doux); font-style: italic; line-height: 1.35; }
-.chiffres { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.chiffres .prod { color: var(--accent); }
-.jauge { position: relative; height: 6px; margin-top: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); overflow: visible; }
-.jauge .remplissage { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent-fonce), var(--accent)); box-shadow: 0 0 8px var(--accent); transition: width 0.3s; }
-.jauge .palier { position: absolute; right: 0; top: 8px; font-size: 11px; color: var(--doux); }
-.etage .jauge { margin-bottom: 12px; }
-.etage .acheter { display: grid; justify-items: center; min-width: 104px; padding: 8px 12px; }
+/* Vignette de la figure : dessin à l’encre dans un médaillon, numéro de renvoi dans le coin. */
+.etage .icone { position: relative; width: 54px; height: 54px; padding: 10px; border-radius: 50%; color: var(--accent-encre); background: var(--papier-clair); border: 1.5px solid var(--encre); }
+.etage .icone svg { width: 100%; height: 100%; display: block; }
+.etage .icone::after { content: counter(figure); position: absolute; left: -4px; top: -4px; width: 19px; height: 19px; border-radius: 50%; background: var(--encre); color: var(--papier); font-family: var(--titre); font-weight: 600; font-size: 12px; line-height: 19px; text-align: center; }
+.etage h3 { font-size: 18px; font-weight: 800; }
+.latin { margin-left: 8px; font-weight: 400; font-style: italic; font-size: 13.5px; color: var(--doux); white-space: nowrap; }
+.etage .lore { margin: 2px 0 6px; font-size: 13px; color: var(--doux); line-height: 1.35; }
+.chiffres { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chiffres .prod { color: var(--accent-encre); }
+/* Progression : une réglette graduée, dix divisions jusqu’au palier. */
+.jauge { position: relative; height: 7px; margin-top: 8px; border-bottom: 1.5px solid var(--encre); }
+.jauge::before { content: ''; position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(90deg, var(--encre) 0 1px, transparent 1px 10%); border-right: 1px solid var(--encre); }
+.jauge .remplissage { position: absolute; inset: 1px auto 0 0; background: var(--accent-encre); transition: width 0.3s; }
+.jauge .palier { position: absolute; right: 0; top: 10px; font-size: 11.5px; color: var(--doux); }
+.etage .jauge { margin-bottom: 14px; }
+.etage .acheter { display: grid; justify-items: center; min-width: 112px; padding: 8px 12px 8px 28px; }
 .etage .acheter .nombre { font-size: 12px; color: var(--doux); }
-.etage .acheter .prix { font-size: 15px; font-variant-numeric: tabular-nums; }
+.etage .acheter .prix { font-family: var(--titre); font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; }
 
-/* Cartes génériques */
-.grille-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-.carte { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: var(--rayon); background: var(--carte); border: 1px solid var(--bord); }
-.carte h3 { font-size: 16px; }
-.carte p { margin: 0; font-size: 13px; color: #b9c9d4; line-height: 1.45; }
-.carte .acheter { margin-top: auto; }
-.carte.abordable { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+/* Fiches (savoirs, épreuves) : cartons de collection, filet d’encre, tête à filet double. */
+.grille-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.carte { display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 14px; background: var(--papier-clair); border: 1px solid var(--filet); border-top: 3px double var(--encre); }
+.carte h3 { font-size: 17px; font-weight: 800; }
+.carte p { margin: 0; font-size: 13.5px; color: var(--encre-douce); line-height: 1.45; }
+.carte .acheter { margin-top: auto; font-family: var(--titre); }
+.carte.abordable { border-color: var(--encre); }
 
-/* Cartes de prestige */
-.carte-prestige { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 18px; margin-bottom: 18px; border-radius: 20px; border: 1px solid var(--bord); background: linear-gradient(135deg, rgba(180, 140, 255, 0.16), rgba(17, 27, 48, 0.9) 60%); }
-.carte-prestige.ambre { background: linear-gradient(135deg, rgba(255, 179, 71, 0.18), rgba(17, 27, 48, 0.9) 60%); }
-.carte-prestige.graine { background: linear-gradient(135deg, rgba(255, 241, 193, 0.18), rgba(17, 27, 48, 0.9) 60%); }
-.carte-prestige p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: #c4d3dd; }
-.prestige { padding: 14px 18px; border-radius: 14px; font-size: 16px; color: #0a0f1c; border: 0; min-width: 130px; }
-.prestige strong { display: block; font-family: var(--titre); font-size: 20px; }
-.prestige.spores { background: linear-gradient(180deg, #d4bcff, var(--violet)); box-shadow: 0 8px 30px -10px var(--violet); }
-.prestige.ambre { background: linear-gradient(180deg, #ffd59a, var(--ambre)); box-shadow: 0 8px 30px -10px var(--ambre); }
-.prestige.graine { background: linear-gradient(180deg, #ffffff, var(--or)); box-shadow: 0 8px 30px -10px var(--or); }
-/* Recommencement pas encore possible : bouton éteint, texte lisible, contour en pointillés. */
-button.prestige:is(:disabled, [aria-disabled="true"]) { background: #131d34; color: var(--doux); border: 1px dashed rgba(147, 167, 184, 0.45); box-shadow: none; }
+/* Recommencements : un cartouche encadré d’un double filet, l’étiquette à l’encre de la couche. */
+.carte-prestige { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 16px; margin-bottom: 20px; background: var(--papier-clair); border: 3px double var(--encre-violet); }
+.carte-prestige.ambre { border-color: var(--encre-ambre); }
+.carte-prestige.graine { border-color: var(--encre-or); }
+.carte-prestige p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--encre-douce); }
+.carte-prestige .detail { font-family: var(--titre); font-style: italic; color: var(--encre); }
+.prestige { padding: 12px 18px 12px 32px; font-size: 16px; color: var(--papier); border-color: transparent; min-width: 140px; }
+.prestige strong { display: block; font-family: var(--titre); font-size: 21px; }
+.prestige.spores { background: var(--encre-violet); }
+.prestige.ambre { background: var(--encre-ambre); }
+.prestige.graine { background: var(--encre-or); }
+/* Recommencement pas encore possible : étiquette vide, texte lisible, contour en pointillés. */
+button.prestige:is(:disabled, [aria-disabled="true"]) { background: var(--papier); color: var(--doux); border: 1.5px dashed var(--doux); }
 
-/* Arbre des spores */
+/* Arbre des spores : des spores dessinées à l’encre, reliées par des hyphes. */
 .arbre { position: relative; width: 100%; max-width: 480px; margin: 0 auto; }
 .arbre .liens { position: absolute; inset: 0; width: 100%; height: 100%; }
-.arbre .liens path { fill: none; stroke: rgba(180, 140, 255, 0.18); stroke-width: 2.5; }
-.arbre .liens path.actif { stroke: var(--violet); filter: drop-shadow(0 0 4px var(--violet)); }
-.noeud { position: absolute; transform: translate(-50%, -50%); width: 17%; aspect-ratio: 1; border-radius: 50%; padding: 4px; display: grid; place-content: center; gap: 2px; text-align: center; background: #0d1528; border: 1.5px solid rgba(180, 140, 255, 0.25); color: var(--doux); font-size: 10px; line-height: 1.1; }
+.arbre .liens path { fill: none; stroke: var(--filet); stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; }
+.arbre .liens path.actif { stroke: var(--encre-violet); stroke-width: 3; stroke-dasharray: none; }
+.noeud { position: absolute; transform: translate(-50%, -50%); width: 17%; aspect-ratio: 1; border-radius: 50%; padding: 4px; display: grid; place-content: center; gap: 2px; text-align: center; background: var(--papier); border: 1.5px dashed var(--doux); color: var(--doux); font-size: 10px; line-height: 1.1; }
 .noeud .nom { font-weight: 800; }
-.noeud .cout { color: var(--violet); font-weight: 800; }
-.noeud.dispo { border-style: solid; border-color: rgba(180, 140, 255, 0.6); color: var(--texte); }
-.noeud.abordable { box-shadow: 0 0 18px -2px var(--violet); animation: battre 1.8s ease-in-out infinite; }
-.noeud.acquis { background: radial-gradient(circle at 50% 35%, #e0d0ff, #9a7be6); color: #120a26; border-style: solid; border-color: #efe6ff; }
+.noeud .cout { color: var(--encre-violet); font-weight: 800; }
+.noeud.dispo { border-style: solid; border-color: var(--encre); background: var(--papier-clair); color: var(--encre); }
+.noeud.abordable { border-width: 2.5px; border-color: var(--encre-violet); animation: battre 1.8s ease-in-out infinite; }
+.noeud.acquis { background: var(--encre-violet); color: var(--papier); border-style: solid; border-color: var(--encre); }
 .noeud.acquis .cout { display: none; }
 /* Talent éveillé : une coche, pas seulement une couleur. */
 .noeud.acquis::after { content: '✓'; font-weight: 800; font-size: 1.3em; line-height: 1; }
-@keyframes battre { 50% { box-shadow: 0 0 28px 2px var(--violet); } }
+@keyframes battre { 50% { box-shadow: 0 0 0 5px rgba(122, 75, 140, 0.28); } }
 
-/* Ambre et éternels */
-.liste-ambre { display: grid; gap: 10px; }
-.ligne-ambre { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--rayon); background: var(--carte); border: 1px solid var(--bord); }
-.ligne-ambre h3 { font-size: 16px; }
-.ligne-ambre p { margin: 3px 0 0; font-size: 13px; color: #b9c9d4; }
-.ligne-ambre .niveau { font-family: var(--corps); font-size: 12px; color: var(--ambre); font-weight: 800; }
-.ligne-ambre .acheter { min-width: 110px; }
-.ligne-ambre.max { background: transparent; border-style: dashed; }
-.eternel.final { border-color: rgba(255, 241, 193, 0.5); background: linear-gradient(135deg, rgba(255, 241, 193, 0.12), var(--carte)); }
-.eternel.final h3 { color: var(--or); }
+/* Ambre et éternels : lignes d’un registre. */
+.liste-ambre { display: grid; }
+.ligne-ambre { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 12px 0; border: 0 solid var(--filet); border-bottom-width: 1px; }
+.ligne-ambre h3 { font-size: 17px; font-weight: 800; }
+.ligne-ambre p { margin: 3px 0 0; font-size: 13.5px; color: var(--encre-douce); }
+.ligne-ambre .niveau { font-style: italic; font-size: 13px; color: var(--encre-ambre); font-weight: 600; }
+.ligne-ambre .acheter { min-width: 116px; font-family: var(--titre); }
+.ligne-ambre.max { border-style: dashed; }
+.eternel.final { margin-top: 10px; padding: 12px; border: 3px double var(--encre-or); background: var(--papier-clair); }
+.eternel.final h3 { color: var(--encre-or); }
 
 /* Épreuves */
-.epreuve .objectif { color: var(--texte); font-weight: 700; }
-.epreuve .recompense { color: var(--ambre); }
-.epreuve .etat { color: var(--accent); font-weight: 800; min-height: 1em; }
-.epreuve.fini { border-color: rgba(95, 242, 200, 0.45); }
-.epreuve.actif { border-color: var(--rose); box-shadow: 0 0 24px -10px var(--rose); }
+.epreuve .objectif { color: var(--encre); font-weight: 700; }
+.epreuve .recompense { color: var(--encre-ambre); }
+.epreuve .etat { color: var(--accent-encre); font-weight: 800; min-height: 1em; }
+.epreuve .jauge { margin-bottom: 4px; }
+.epreuve.fini { border-color: var(--encre-menthe); }
+.epreuve.actif { border-color: var(--encre-rose); box-shadow: 4px 4px 0 var(--encre-rose); }
 
-/* Succès */
+/* Succès : étiquettes d’herbier. */
 .grille-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-/* Succès à venir : pointillés et texte doux (lisible) ; succès obtenu : trait plein, fond doré et coche. */
-.badge { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(150, 190, 230, 0.3); }
-.badge h3 { font-size: 14px; color: var(--doux); }
-.badge p { margin: 4px 0 0; font-size: 12px; color: var(--doux); }
-.badge.obtenu { border-style: solid; border-color: rgba(255, 200, 90, 0.45); background: linear-gradient(135deg, rgba(255, 200, 90, 0.12), var(--carte)); }
-.badge.obtenu h3 { color: var(--texte); }
-.badge.obtenu h3::before { content: '✓ '; color: #ffd38a; }
+/* Succès à venir : pointillés et texte doux (lisible) ; succès obtenu : trait plein, papier clair et coche. */
+.badge { padding: 10px 12px; background: var(--papier); border: 1px dashed var(--doux); }
+.badge h3 { font-size: 15px; color: var(--doux); }
+.badge p { margin: 4px 0 0; font-size: 12.5px; color: var(--doux); }
+.badge.obtenu { border: 1.5px solid var(--encre); background: var(--papier-clair); }
+.badge.obtenu h3 { color: var(--encre); }
+.badge.obtenu h3::before { content: '✓ '; color: var(--encre-ambre); }
 
-/* Options */
-.panneau-options section { margin: 16px 0; padding: 14px; border-radius: var(--rayon); background: var(--carte); border: 1px solid var(--bord); }
-.panneau-options h3 { font-size: 16px; margin-bottom: 8px; }
-.option { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-weight: 700; font-size: 14px; }
-.option input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent); }
-.seuil { width: 70px; padding: 6px; border-radius: 8px; border: 1px solid var(--bord); background: #0a1222; color: var(--texte); font: inherit; }
-.code { width: 100%; margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--bord); background: #0a1222; color: var(--texte); font-family: ui-monospace, monospace; font-size: 12px; resize: vertical; }
-.retour { color: var(--accent); font-weight: 700; font-size: 14px; min-height: 1em; }
-.boutons { justify-content: flex-start; }
+/* Options : des rubriques de carnet. */
+.panneau-options section { margin: 18px 0; padding-top: 10px; border-top: 1px solid var(--encre); }
+.panneau-options h3 { font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px; }
+.option { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-weight: 700; font-size: 14.5px; }
+.option input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--encre); }
+.seuil { width: 70px; padding: 6px; border-radius: 0; border: 1.5px solid var(--encre); background: var(--papier-clair); color: var(--encre); font: inherit; }
+.code { width: 100%; margin-top: 12px; padding: 10px; border-radius: 0; border: 1.5px solid var(--encre); background: var(--papier-clair); color: var(--encre); font-family: ui-monospace, monospace; font-size: 12px; resize: vertical; }
+.retour { color: var(--accent-encre); font-family: var(--titre); font-style: italic; font-weight: 600; font-size: 14.5px; min-height: 1em; }
+.boutons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-start; margin-top: 18px; }
 .modale .boutons { justify-content: flex-end; }
-.stats { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0; font-size: 14px; }
-.stats dt { color: var(--doux); }
-.stats dd { margin: 0; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.stats { display: grid; grid-template-columns: 1fr auto; gap: 0; margin: 0; font-size: 14px; }
+.stats dt { color: var(--doux); padding: 5px 0; border-bottom: 1px dotted var(--filet); }
+.stats dd { margin: 0; padding: 5px 0 5px 16px; border-bottom: 1px dotted var(--filet); font-family: var(--titre); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .modale.fin .stats { max-width: 340px; margin: 16px auto 0; text-align: left; }
-.credits { color: var(--doux); font-size: 12px; text-align: center; }
+.credits { color: var(--doux); font-family: var(--titre); font-style: italic; font-size: 13px; text-align: center; }
 
 @media (max-width: 899px) {
-  .etage { grid-template-columns: 44px 1fr; }
-  .etage .icone { width: 44px; height: 44px; padding: 7px; }
+  .etage { grid-template-columns: 46px 1fr; padding-right: 3px; }
+  .etage .icone { width: 46px; height: 46px; padding: 8px; }
   .etage .lore { display: none; }
-  .etage .acheter { grid-column: 1 / -1; grid-template-columns: auto auto; justify-content: center; gap: 8px; }
+  .etage .acheter { grid-column: 1 / -1; grid-template-columns: auto auto; justify-content: center; align-items: baseline; gap: 8px; }
   .carte-prestige { grid-template-columns: 1fr; }
   .noeud { font-size: 8.5px; width: 18%; }
 }
@@ -126,7 +136,8 @@ button.prestige:is(:disabled, [aria-disabled="true"]) { background: #131d34; col
 /* Téléphone et écrans tactiles : chaque cible fait au moins 44 px (la case à cocher se touche par toute sa ligne). */
 @media (max-width: 899px), (pointer: coarse) {
   .mode { min-height: 44px; min-width: 48px; }
-  .etage .acheter { min-height: 44px; }
+  .etage .acheter { min-height: 48px; }
   .option { min-height: 44px; }
   .seuil { min-height: 44px; }
+  .secondaire, .danger, .principal, .acheter { min-height: 44px; }
 }

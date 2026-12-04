@@ -12,6 +12,7 @@ import { CarteEloge } from './eloge';
 import { Guide } from './guide';
 import { ICONE_AMBRE, ICONE_GRAINE, ICONE_LUCIOLE, ICONE_NUTRIMENT, ICONE_SPORE } from './icones';
 import { Modales } from './modales';
+import { filOnglet } from './planche';
 import { PanneauEpreuves } from './panneaux/epreuves';
 import { PanneauFloraison } from './panneaux/floraison';
 import { PanneauOptions } from './panneaux/options';
@@ -72,6 +73,7 @@ export class Interface {
     const nav = h('nav', { class: 'onglets', 'aria-label': 'Sections' });
     for (const p of this.panneaux) {
       const b = h('button', { class: 'onglet', 'data-onglet': p.id, onclick: () => this.ouvrir(p.id) }, h('span', { class: 'ic', html: p.icone }), h('span', { class: 'lib' }, p.titre));
+      b.prepend(filOnglet());
       this.onglets.set(p.id, b);
       nav.append(b);
     }

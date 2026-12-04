@@ -1,51 +1,68 @@
+/*
+ * Planche de mycologie vivante. Deux matières : le papier de planche (encre, filets, étiquettes de spécimen)
+ * et l’humus (le sol en coupe, où court le mycélium lumineux). Les teintes claires vivent sur l’humus,
+ * leurs encres sur le papier.
+ */
 :root {
-  --fond: #070b16;
-  --fond-2: #0c1426;
-  --carte: rgba(17, 27, 48, 0.78);
-  --carte-2: rgba(25, 38, 64, 0.85);
-  --bord: rgba(150, 190, 230, 0.14);
-  --texte: #e9f2ee;
-  --doux: #93a7b8;
-  --menthe: #5ff2c8;
-  --violet: #b48cff;
+  --fond: #0d1a17;
+  --fond-2: #13241f;
+  --papier: #e9e2cf;
+  --papier-clair: #f1ecdd;
+  --encre: #0d1a17;
+  --encre-douce: #46554d;
+  --texte: #e9e2cf;
+  --doux: #a3b3a8;
+  --menthe: #4fe0b5;
+  --violet: #c79be0;
   --ambre: #ffb347;
   --or: #fff1c1;
   --rose: #ff6fae;
+  --encre-menthe: #0a6650;
+  --encre-violet: #7a4b8c;
+  --encre-ambre: #9a4a0a;
+  --encre-or: #6a5a00;
+  --encre-rose: #b0214f;
   --accent: var(--menthe);
-  --accent-fonce: #1d6b5a;
-  --rayon: 16px;
+  --accent-encre: var(--encre-menthe);
+  --filet: rgba(13, 26, 23, 0.28);
+  --focus: var(--menthe);
   --titre: 'Fraunces', Georgia, serif;
   --corps: 'Nunito', system-ui, sans-serif;
   color-scheme: dark;
 }
-.app.couche-1 { --accent: var(--violet); --accent-fonce: #4b3585; }
-.app.couche-2 { --accent: var(--ambre); --accent-fonce: #8a5414; }
-.app.couche-3 { --accent: var(--or); --accent-fonce: #7f6a33; }
+.app.couche-1 { --accent: var(--violet); --accent-encre: var(--encre-violet); }
+.app.couche-2 { --accent: var(--ambre); --accent-encre: var(--encre-ambre); }
+.app.couche-3 { --accent: var(--or); --accent-encre: var(--encre-or); }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: var(--corps); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
 body { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:is(:disabled, [aria-disabled="true"]) { cursor: default; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 h1, h2, h3 { font-family: var(--titre); font-weight: 600; margin: 0; letter-spacing: 0.01em; }
 .cache { display: none !important; }
 
-.app { height: 100dvh; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); background: radial-gradient(120% 80% at 70% 0%, #13204a 0%, var(--fond) 55%); overflow: hidden; }
+/* Tout ce qui est en papier : encre sombre, filets, focus à l’encre. */
+.contenu, .modale, .eloge, .toast, .feuille, .ressource, .bonus, .bandeau { --texte: var(--encre); --doux: var(--encre-douce); --focus: var(--encre-violet); color: var(--encre); color-scheme: light; }
 
-/* En-tête : ressources */
-.barre { display: flex; align-items: center; gap: 10px; padding: 10px max(14px, env(safe-area-inset-left)) 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); border-bottom: 1px solid var(--bord); background: rgba(7, 11, 22, 0.75); backdrop-filter: blur(10px); z-index: 3; }
-.ressource { display: flex; align-items: center; gap: 8px; }
-.ressource .ic { width: 26px; height: 26px; color: var(--menthe); filter: drop-shadow(0 0 6px currentColor); flex: none; }
-.ressource .ic svg { width: 100%; height: 100%; }
+.app { height: 100dvh; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); background: var(--fond); overflow: hidden; }
+
+/* En-tête : les réserves, sur des étiquettes de spécimen (papier, œillet, filet intérieur) posées sur l’humus. */
+.barre { display: flex; align-items: center; gap: 8px; padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); padding-top: max(8px, env(safe-area-inset-top)); background: var(--fond); border-bottom: 1px solid rgba(79, 224, 181, 0.22); z-index: 3; }
+.ressource { position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 24px; background: var(--papier); border-radius: 15px 2px 2px 15px / 50% 2px 2px 50%; box-shadow: inset 0 0 0 1px var(--papier), inset 0 0 0 2px var(--filet); }
+/* L’œillet : le trou par lequel passe le fil. */
+.ressource::before { content: ''; position: absolute; left: 8px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--fond); box-shadow: 0 0 0 1.5px var(--encre-douce); }
+.ressource .ic { width: 24px; height: 24px; color: var(--encre-menthe); flex: none; }
+.ressource .ic svg { width: 100%; height: 100%; display: block; }
 .ressource.principale { margin-right: auto; }
-.ressource.principale .valeur { display: block; font-family: var(--titre); font-weight: 800; font-size: clamp(20px, 3.4vw, 30px); line-height: 1; font-variant-numeric: tabular-nums; }
-.ressource.principale .nps { display: block; font-size: 12px; color: var(--doux); font-weight: 700; margin-top: 3px; }
-.puce { white-space: nowrap; padding: 6px 12px 6px 8px; border-radius: 999px; background: var(--carte); border: 1px solid var(--bord); font-weight: 800; font-variant-numeric: tabular-nums; font-size: 14px; }
-.puce .ic { width: 20px; height: 20px; }
-.puce.spores .ic { color: var(--violet); }
-.puce.ambre .ic { color: var(--ambre); }
-.puce.graines .ic { color: var(--or); }
+.ressource.principale .valeur { display: block; font-family: var(--titre); font-weight: 800; font-size: clamp(20px, 3.2vw, 28px); line-height: 1; font-variant-numeric: tabular-nums; }
+.ressource.principale .nps { display: block; font-family: var(--titre); font-style: italic; font-size: 13px; color: var(--encre-douce); margin-top: 2px; }
+.puce { white-space: nowrap; padding: 6px 10px 6px 22px; font-family: var(--titre); font-weight: 800; font-variant-numeric: tabular-nums; font-size: 15px; gap: 5px; }
+.puce .ic { width: 18px; height: 18px; }
+.puce.spores .ic { color: var(--encre-violet); }
+.puce.ambre .ic { color: var(--encre-ambre); }
+.puce.graines .ic { color: var(--encre-or); }
 
 /* Zone de jeu */
 .jeu { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 560px); min-height: 0; }
@@ -56,111 +73,74 @@ h1, h2, h3 { font-family: var(--titre); font-weight: 600; margin: 0; letter-spac
 .luciole { position: absolute; z-index: 2; width: 54px; height: 54px; padding: 10px; border-radius: 50%; border: 0; background: radial-gradient(circle, rgba(255, 214, 120, 0.55), rgba(255, 214, 120, 0) 70%); color: #ffd36e; filter: drop-shadow(0 0 10px #ffcf5a); animation: voleter 3s ease-in-out infinite; }
 .luciole svg { width: 100%; height: 100%; }
 @keyframes voleter { 0%, 100% { transform: translate(0, 0) rotate(-6deg); } 33% { transform: translate(18px, -12px) rotate(8deg); } 66% { transform: translate(-14px, -4px) rotate(-2deg); } }
-.bonus, .bandeau { position: absolute; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 13px; white-space: nowrap; z-index: 2; }
-.bonus { top: 12px; background: rgba(255, 200, 90, 0.18); border: 1px solid rgba(255, 200, 90, 0.5); color: #ffe2a3; }
-.bandeau { bottom: 12px; background: rgba(255, 111, 174, 0.16); border: 1px solid rgba(255, 111, 174, 0.5); color: #ffc3dc; }
+/* Notes épinglées sur la scène : bandes de papier, texte à l’encre, un filet de couleur à gauche. */
+.bonus, .bandeau { position: absolute; left: 50%; transform: translateX(-50%); padding: 5px 12px 5px 10px; background: var(--papier); border-left: 5px solid var(--encre-ambre); font-family: var(--titre); font-style: italic; font-weight: 600; font-size: 14px; white-space: nowrap; z-index: 2; box-shadow: 0 6px 14px -8px #000; }
+.bonus { top: 12px; }
+.bandeau { bottom: 12px; border-left-color: var(--encre-rose); }
 
-/* Panneau et onglets */
-.panneau { display: grid; grid-template-rows: auto 1fr; min-height: 0; border-left: 1px solid var(--bord); background: linear-gradient(180deg, rgba(12, 20, 38, 0.92), rgba(7, 11, 22, 0.96)); }
-.onglets { display: flex; gap: 4px; padding: 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--bord); }
+/* Panneau : la feuille de la planche. Onglets : une bande d’humus où court le réseau. */
+.panneau { display: grid; grid-template-rows: auto 1fr; min-height: 0; background: var(--papier); }
+.onglets { position: relative; display: flex; gap: 2px; padding: 0 8px 6px; overflow-x: auto; scrollbar-width: none; background: var(--fond); border-top: 2px solid rgba(79, 224, 181, 0.38); }
 .onglets::-webkit-scrollbar { display: none; }
-.onglet { position: relative; flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--doux); font-weight: 800; font-size: 13px; transition: background 0.2s, color 0.2s; }
+.onglet { position: relative; flex: none; display: flex; align-items: center; gap: 7px; min-height: 46px; padding: 10px 14px 10px 16px; border: 0; background: transparent; color: var(--doux); font-weight: 800; font-size: 13px; transition: color 0.2s; }
 .onglet .ic { width: 18px; height: 18px; display: block; }
-.onglet .ic svg { width: 100%; height: 100%; }
-.onglet:hover { color: var(--texte); background: rgba(255, 255, 255, 0.04); }
-.onglet.actif { color: var(--texte); background: var(--carte-2); border-color: var(--bord); }
-.onglet.actif .ic { color: var(--accent); filter: drop-shadow(0 0 5px var(--accent)); }
-.onglet.alerte::after { content: ''; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 8px var(--rose); }
-.contenu { overflow-y: auto; padding: 16px 16px 40px; min-height: 0; overscroll-behavior: contain; }
+.onglet .ic svg { width: 100%; height: 100%; display: block; }
+.onglet:hover, .onglet.actif { color: var(--texte); }
+.onglet.actif .ic { color: var(--accent); }
+/* Le fil de l’onglet : au repos, une amorce qui pend du tronc commun ; il pousse vers l’onglet touché, survolé ou ouvert. */
+.onglet .fil { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; }
+.onglet .fil path { vector-effect: non-scaling-stroke; }
+.onglet .brin { stroke: rgba(79, 224, 181, 0.5); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 0.8; transition: stroke-dashoffset 0.45s ease-out, stroke 0.3s; }
+.onglet .noeud-fil { stroke: var(--accent); stroke-width: 6; opacity: 0; transition: opacity 0.2s 0s; }
+.onglet:is(:hover, :active, :focus-visible, .actif) .brin { stroke-dashoffset: 0; }
+.onglet.actif .brin { stroke: var(--accent); stroke-width: 2; }
+.onglet.actif .noeud-fil { opacity: 1; transition-delay: 0.4s; animation: palpiter 2.8s ease-in-out 0.6s infinite; }
+@keyframes palpiter { 50% { opacity: 0.35; } }
+.onglet.alerte::after { content: ''; position: absolute; top: 9px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 2px var(--fond); }
+.contenu { overflow-y: auto; padding: 18px 18px 40px; min-height: 0; overscroll-behavior: contain; background: var(--papier); }
 
-/* Boutons */
-.principal, .secondaire, .danger, .acheter, .prestige { border-radius: 12px; border: 1px solid var(--bord); padding: 10px 16px; font-weight: 800; transition: transform 0.08s, background 0.2s, box-shadow 0.2s, opacity 0.2s; }
-.principal { background: var(--accent); color: #06121a; border-color: transparent; box-shadow: 0 6px 24px -8px var(--accent); }
-.secondaire { background: var(--carte-2); }
-.danger { background: rgba(255, 90, 110, 0.15); border-color: rgba(255, 90, 110, 0.45); color: #ffb3bf; }
-.acheter { background: linear-gradient(180deg, var(--carte-2), rgba(18, 30, 52, 0.9)); color: var(--texte); }
-.acheter:not(:disabled, [aria-disabled="true"]) { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent), 0 0 18px -8px var(--accent); }
-.acheter:not(:disabled, [aria-disabled="true"]):hover, .secondaire:not(:disabled, [aria-disabled="true"]):hover { background: color-mix(in srgb, var(--accent) 16%, var(--carte-2)); }
+/* Boutons : des étiquettes de spécimen. Bout gauche arrondi, œillet, filet d’encre ; pleine d’encre pour l’action principale.
+   Fond et encre changent ensemble, sans fondu : un texte clair ne reste jamais sur un fond encore clair. */
+.principal, .secondaire, .danger, .acheter, .prestige { position: relative; border-radius: 22px 2px 2px 22px / 50% 2px 2px 50%; border: 1.5px solid var(--encre); padding: 10px 16px 10px 30px; font-weight: 800; transition: transform 0.08s; }
+:is(.principal, .secondaire, .danger, .acheter, .prestige)::before { content: ''; position: absolute; left: 11px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--papier); box-shadow: 0 0 0 1.5px currentColor; }
+.principal { background: var(--encre); color: var(--papier); }
+.secondaire { background: var(--papier-clair); color: var(--encre); }
+.danger { background: var(--papier-clair); border-color: var(--encre-rose); color: var(--encre-rose); }
+.acheter { background: var(--papier-clair); color: var(--encre); }
+.acheter:not(:disabled, [aria-disabled="true"]) { border-width: 2px; box-shadow: 3px 3px 0 var(--accent-encre); }
+.acheter:not(:disabled, [aria-disabled="true"]):hover, .secondaire:not(:disabled, [aria-disabled="true"]):hover { background: #f8f5ea; }
 button:not(:disabled, [aria-disabled="true"]):active { transform: scale(0.97); }
 /* Indisponible : lisible quand même (le prix reste une information), reconnaissable à son contour en pointillés et non à sa seule teinte. */
-button:is(:disabled, [aria-disabled="true"]) { color: var(--doux); border-style: dashed; border-color: rgba(147, 167, 184, 0.45); box-shadow: none; }
+button:is(:disabled, [aria-disabled="true"]) { color: var(--doux); border-style: dashed; border-color: var(--doux); box-shadow: none; }
 
-/* Notifications */
-.toasts { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 20; width: min(92vw, 420px); pointer-events: none; }
-.toast { padding: 10px 16px; border-radius: 12px; background: rgba(14, 22, 40, 0.95); border: 1px solid var(--bord); font-weight: 700; font-size: 14px; box-shadow: 0 10px 30px -10px #000; animation: entrer 0.3s ease-out; transition: opacity 0.5s, transform 0.5s; }
-.toast.succes { border-color: rgba(255, 200, 90, 0.5); }
-.toast.prestige { border-color: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: 0 0 24px -8px var(--accent); }
-.toast.part { opacity: 0; transform: translateY(8px); }
-@keyframes entrer { from { opacity: 0; transform: translateY(10px); } }
-
-/* Modales */
-.modale-fond { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(3, 5, 12, 0.7); backdrop-filter: blur(6px); animation: entrer 0.25s; }
-.modale { width: min(100%, 460px); padding: 24px; border-radius: 20px; background: linear-gradient(180deg, #14213d, #0b1326); border: 1px solid var(--bord); box-shadow: 0 30px 80px -20px #000; }
-.modale h2 { font-size: 24px; margin-bottom: 10px; }
-.modale p { color: #c4d3dd; line-height: 1.55; }
-.modale .gros { font-family: var(--titre); font-weight: 800; font-size: 28px; color: var(--accent); text-shadow: 0 0 18px var(--accent); }
-.boutons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 18px; }
-.fin-fond { background: radial-gradient(circle at 50% 30%, rgba(255, 241, 193, 0.25), rgba(3, 5, 12, 0.92) 60%); }
-.modale.fin { text-align: center; width: min(100%, 560px); border-color: rgba(255, 241, 193, 0.4); }
-.modale.fin h2 { font-size: clamp(28px, 6vw, 42px); color: var(--or); text-shadow: 0 0 30px rgba(255, 220, 140, 0.7); }
-.modale.fin .boutons { justify-content: center; }
-.surtitre { text-transform: uppercase; letter-spacing: 0.3em; font-size: 12px; font-weight: 800; color: var(--doux); margin: 0 0 8px; }
-
-/* Écran titre */
-.titre { position: fixed; inset: 0; z-index: 25; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 24px; text-align: center; background: radial-gradient(90% 70% at 50% 40%, rgba(10, 18, 40, 0.8), rgba(5, 8, 18, 0.96) 75%); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); transition: opacity 0.6s; }
-.titre.part { opacity: 0; pointer-events: none; }
-.titre h1 { font-size: clamp(54px, 13vw, 128px); font-weight: 800; line-height: 0.95; background: linear-gradient(180deg, #ffffff 10%, #bff8e6 45%, var(--menthe) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 28px rgba(95, 242, 200, 0.45)); }
-.titre .soustitre { font-family: var(--titre); font-style: italic; font-size: clamp(18px, 3.4vw, 26px); color: #cfe9e1; margin: 6px 0 0; }
-.titre .pitch { max-width: 520px; text-wrap: balance; color: #a9bccb; line-height: 1.6; margin: 0; }
-.titre .tete { display: grid; justify-items: center; gap: 22px; }
-.titre .appel, .titre .pied { display: grid; justify-items: center; gap: 8px; }
-.titre .pied:empty { display: none; }
-/* Un seul gros bouton, sous le pouce. */
-.titre .entrer { font-size: 20px; min-width: 272px; min-height: 60px; padding: 14px 28px; border-radius: 999px; animation: lueur 2.6s ease-in-out infinite; }
-.alerte-sauvegarde { margin: 0; max-width: 420px; }
-/* Téléphone debout : le bouton est centré aux trois quarts de la hauteur, le nom du jeu au-dessus. */
-@media (orientation: portrait) {
-  .titre { display: block; padding: 0; }
-  .titre .tete { position: absolute; inset: 0 0 34% 0; align-content: center; padding: 24px; }
-  .titre .appel { position: absolute; left: 0; right: 0; top: 75.5%; transform: translateY(-50%); }
-  .titre .pied { position: absolute; left: 20px; right: 20px; top: calc(75.5% + 44px); }
-}
-.alerte-sauvegarde { color: #ffd38a; font-size: 14px; }
-@keyframes lueur { 50% { box-shadow: 0 0 40px -4px var(--accent); } }
-
-/* Mobile : scène en haut, panneau dessous, onglets en bas */
+/* Mobile : scène en haut, feuille dessous, réseau des onglets en bas */
 @media (max-width: 899px) {
   .jeu { grid-template-columns: 1fr; grid-template-rows: minmax(200px, 38dvh) 1fr; }
-  .panneau { border-left: 0; border-top: 1px solid var(--bord); grid-template-rows: 1fr auto; }
-  .onglets { order: 2; border-bottom: 0; border-top: 1px solid var(--bord); padding-bottom: max(8px, env(safe-area-inset-bottom)); background: rgba(7, 11, 22, 0.96); }
-  .onglet { flex-direction: column; gap: 3px; padding: 6px 10px; font-size: 11px; min-width: 62px; }
+  .panneau { grid-template-rows: 1fr auto; }
+  .onglets { order: 2; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .onglet { flex-direction: column; justify-content: center; gap: 3px; padding: 9px 10px 9px 14px; font-size: 11px; min-width: 64px; min-height: 56px; }
   .onglet .ic { width: 22px; height: 22px; }
-  .contenu { padding: 12px 12px 28px; }
-  .puce { padding: 4px 9px 4px 6px; font-size: 12px; }
-  .puce .ic { width: 16px; height: 16px; }
-  .toasts { bottom: 84px; }
+  .contenu { padding: 14px 14px 28px; }
+  .puce { padding: 5px 8px 5px 20px; font-size: 13px; }
+  .puce .ic { width: 15px; height: 15px; }
+  .ressource::before { left: 7px; width: 7px; height: 7px; margin-top: -3.5px; }
 }
 /* Petit téléphone : les réserves passent à la ligne au lieu de pousser l'écran hors du cadre. */
 @media (max-width: 419px) {
   .barre { flex-wrap: wrap; row-gap: 6px; }
 }
-/* Téléphone couché : la scène à gauche, le panneau à droite (empilés, le panneau n'avait plus que quelques pixels). */
+/* Téléphone couché : la scène à gauche, la feuille à droite (empilés, le panneau n'avait plus que quelques pixels). */
 @media (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
-  .barre { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; }
+  .barre { padding-top: max(5px, env(safe-area-inset-top)); padding-bottom: 5px; }
   .jeu { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr); }
-  .panneau { border-top: 0; border-left: 1px solid var(--bord); }
   .onglets { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
-  .onglet { padding: 4px 8px; }
-  .contenu { padding: 10px 10px 20px; }
+  .onglet { padding: 4px 8px 4px 12px; min-height: 46px; }
+  .contenu { padding: 10px 12px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .onglet.actif .noeud-fil { animation: none; }
 }
-
-/* Appli Android et iOS : pas de flou d'arrière-plan (coûteux sur les téléphones modestes), fonds un peu plus opaques. */
-.natif .barre { backdrop-filter: none; background: rgba(7, 11, 22, 0.94); }
-.natif .modale-fond { backdrop-filter: none; background: rgba(3, 5, 12, 0.86); }
-.natif .titre { backdrop-filter: none; background: radial-gradient(90% 70% at 50% 45%, rgba(10, 18, 40, 0.86), rgba(5, 8, 18, 0.98) 75%); }
 
 /* Un jeu, pas une page web : glisser le doigt ne surligne pas le texte (les champs de saisie restent sélectionnables). */
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
