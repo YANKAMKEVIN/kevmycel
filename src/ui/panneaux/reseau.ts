@@ -5,6 +5,7 @@ import { CONSIGNES, etapeGuide } from '../../core/guide';
 import { type Contexte, fmt, manque, type Panneau } from '../contexte';
 import { attribut, basculer, desactiver, h, texte } from '../dom';
 import { ICONES_TIERS } from '../icones';
+import { NOMS_LATINS } from '../planche';
 
 interface Ligne {
   el: HTMLElement;
@@ -68,7 +69,7 @@ export class PanneauReseau implements Panneau {
     l.el.append(
       h('div', { class: 'icone', html: ICONES_TIERS[t] ?? '' }),
       h('div', { class: 'infos' },
-        h('h3', {}, p?.nom ?? ''),
+        h('h3', {}, p?.nom ?? '', h('i', { class: 'latin' }, NOMS_LATINS[t] ?? '')),
         h('p', { class: 'lore' }, p?.lore ?? ''),
         h('div', { class: 'chiffres' }, l.possedes, l.prod),
         h('div', { class: 'jauge', title: 'Progression vers le prochain palier' }, l.barre, l.palier),

@@ -1,0 +1,98 @@
+/* Écran titre, fenêtres et notes : la planche de mycologie et ses papiers volants. */
+
+/* Notes de terrain : des bandes de papier glissées en bas de l’écran. */
+.toasts { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 20; width: min(92vw, 420px); pointer-events: none; }
+.toast { padding: 9px 14px 9px 12px; background: var(--papier); border-left: 5px solid var(--encre); font-weight: 700; font-size: 14px; box-shadow: 0 10px 22px -10px #000; animation: entrer 0.3s ease-out; transition: opacity 0.5s, transform 0.5s; }
+.toast.succes { border-left-color: var(--encre-ambre); }
+.toast.prestige { border-left-color: var(--accent-encre); }
+.toast.alerte { border-left-color: var(--encre-rose); }
+.toast.part { opacity: 0; transform: translateY(8px); }
+@keyframes entrer { from { opacity: 0; transform: translateY(10px); } }
+
+/* Fenêtres : une fiche d’observation posée sur le sol, cadre à double filet. */
+.modale-fond { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(6, 13, 11, 0.82); animation: entrer 0.25s; }
+.modale { position: relative; width: min(100%, 460px); padding: 30px 26px 24px; background: var(--papier); box-shadow: inset 0 0 0 6px var(--papier), inset 0 0 0 7.5px var(--encre), inset 0 0 0 10px var(--papier), inset 0 0 0 11px var(--encre), 0 30px 60px -24px #000; }
+.modale h2 { font-size: 26px; font-weight: 800; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--filet); }
+.modale p { color: var(--encre-douce); line-height: 1.55; }
+.modale .gros { font-family: var(--titre); font-weight: 800; font-size: 30px; color: var(--accent-encre); }
+.modale.fin { text-align: center; width: min(100%, 560px); }
+.modale.fin h2 { font-size: clamp(28px, 6vw, 42px); color: var(--encre-or); border-bottom: 3px double var(--encre-or); }
+.modale.fin .boutons { justify-content: center; }
+.surtitre { text-transform: uppercase; letter-spacing: 0.3em; font-size: 12px; font-weight: 800; color: var(--encre-douce); margin: 0 0 8px; }
+
+/* Écran titre : en haut la feuille (nom, phrase, spécimen gravé), en bas la coupe du sol et son réseau. */
+.titre { position: fixed; inset: 0; z-index: 25; display: grid; grid-template-rows: minmax(0, 1fr) 36%; background: var(--fond); transition: opacity 0.6s; }
+.titre.part { opacity: 0; pointer-events: none; }
+.feuille { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: 0 24px; min-height: 0; padding: max(28px, env(safe-area-inset-top)) max(40px, calc(50vw - 520px)) 0; background: var(--papier); border-bottom: 2px solid var(--encre); }
+/* Filet de planche et numéro, dans la marge. */
+.feuille::before { content: ''; position: absolute; inset: 10px 10px 0; border: 1px solid var(--filet); border-bottom: 0; pointer-events: none; }
+.feuille::after { content: 'Pl. I'; position: absolute; top: 16px; right: 22px; font-family: var(--titre); font-style: italic; font-size: 13px; color: var(--encre-douce); }
+.titre .tete { display: grid; gap: 14px; align-self: center; padding-bottom: 20px; }
+.titre h1 { font-size: clamp(50px, 9vw, 112px); font-weight: 800; line-height: 0.95; letter-spacing: -0.01em; color: var(--encre); }
+.titre .soustitre { font-family: var(--titre); font-style: italic; font-weight: 400; font-size: clamp(18px, 2.6vw, 28px); color: var(--encre-violet); margin: 6px 0 0; padding-bottom: 10px; border-bottom: 3px double var(--encre); }
+.titre .pitch { max-width: 480px; text-wrap: balance; font-size: clamp(15px, 1.3vw, 19px); line-height: 1.5; color: var(--encre-douce); margin: 0; }
+.specimen { align-self: stretch; min-height: 0; min-width: 0; }
+.dessin { display: block; width: 100%; height: 100%; fill: none; stroke: var(--encre); stroke-linecap: round; stroke-linejoin: round; }
+.dessin .gras { stroke-width: 2.6; }
+.dessin .trait { stroke-width: 1.6; }
+.dessin .fin { stroke-width: 0.9; }
+.dessin .lavis { fill: rgba(122, 75, 140, 0.3); stroke: none; }
+.dessin .tache { fill: var(--papier); stroke-width: 1.2; }
+.dessin .renvoi { stroke-width: 0.8; stroke: var(--encre-douce); }
+.dessin .point { fill: var(--encre); stroke: none; }
+.dessin text { fill: var(--encre); color: var(--encre); stroke: none; font-family: var(--titre); font-style: italic; font-size: 15px; }
+.dessin .numero { font-style: normal; font-weight: 600; }
+
+.sol { position: relative; min-height: 0; background: var(--fond); display: grid; align-content: center; justify-items: center; gap: 10px; padding: 0 20px max(0px, env(safe-area-inset-bottom)); }
+.hyphes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; fill: none; stroke-linecap: round; }
+.hyphe { stroke: var(--menthe); stroke-dasharray: 1; }
+/* Mouvement au repos : les fils du réseau poussent et se rétractent, chacun à son rythme. */
+.hyphe.libre { stroke-width: 1.6; opacity: 0.6; animation: pousser 7s ease-in-out calc(var(--i) * -0.9s) infinite alternate; }
+.hyphe.rameau { stroke-width: 1; opacity: 0.42; animation: pousser 5.5s ease-in-out calc(var(--i) * -0.7s) infinite alternate; }
+@keyframes pousser { from { stroke-dashoffset: 0.42; } to { stroke-dashoffset: 0; } }
+.spore { fill: var(--menthe); opacity: 0.2; animation: eclore 7s ease-in-out calc(var(--i) * -0.9s) infinite alternate; }
+@keyframes eclore { 0%, 70% { opacity: 0.12; } 100% { opacity: 0.95; } }
+/* Le fil qui pousse vers l’étiquette : à mi-chemin au repos, jusqu’à l’œillet dès qu’on la touche, la survole ou qu’elle a le focus. */
+.hyphe.vers { stroke-width: 2.2; stroke-dashoffset: 0.5; transition: stroke-dashoffset 0.5s ease-out; }
+.titre:has(.entrer:is(:hover, :active, :focus-visible)) .hyphe.vers, .titre.part .hyphe.vers { stroke-dashoffset: 0; }
+.titre .appel, .titre .pied { position: relative; display: grid; justify-items: center; gap: 8px; }
+.titre .pied:empty { display: none; }
+/* Une seule grande étiquette, sous le pouce. */
+.titre .entrer { font-family: var(--titre); font-size: 21px; min-width: 288px; min-height: 60px; padding: 14px 26px 14px 40px; background: var(--papier); color: var(--encre); border: 0; border-radius: 30px 3px 3px 30px / 50% 3px 3px 50%; box-shadow: inset 0 0 0 3px var(--papier), inset 0 0 0 4.5px var(--encre), 0 12px 26px -14px #000; }
+.titre .entrer::before { left: 14px; width: 10px; height: 10px; margin-top: -5px; background: var(--fond); box-shadow: 0 0 0 2px var(--encre), 0 0 0 4px var(--menthe); }
+.alerte-sauvegarde { margin: 0; max-width: 420px; padding: 4px 8px; background: var(--fond); color: var(--ambre); font-size: 14px; text-align: center; }
+/* Téléphone debout : l’étiquette est centrée aux trois quarts de la hauteur, la feuille au-dessus. */
+@media (orientation: portrait) {
+  .titre { display: block; }
+  .feuille { position: absolute; inset: 0 0 42% 0; display: flex; flex-direction: column; align-items: stretch; padding: max(34px, env(safe-area-inset-top)) 26px 0; }
+  .titre .tete { align-self: stretch; gap: 12px; padding-bottom: 6px; }
+  .titre h1 { font-size: clamp(50px, 15vw, 96px); }
+  .titre .pitch { font-size: 15px; }
+  .specimen { flex: 1; }
+  .sol { position: absolute; inset: 58% 0 0 0; display: block; padding: 0; }
+  .titre .appel { position: absolute; left: 0; right: 0; top: 41.7%; transform: translateY(-50%); }
+  .titre .pied { position: absolute; left: 20px; right: 20px; top: calc(41.7% + 44px); }
+}
+/* Très petit téléphone : l’étiquette garde son texte sur une ligne. */
+@media (max-width: 359px) {
+  .titre .entrer { font-size: 19px; padding-right: 14px; padding-left: 36px; white-space: nowrap; }
+}
+/* Téléphone couché : tout se resserre. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .titre { grid-template-rows: minmax(0, 1fr) 40%; }
+  .feuille { padding-top: 18px; }
+  .titre .tete { gap: 6px; padding-bottom: 8px; }
+  .titre h1 { font-size: clamp(40px, 13vh, 60px); }
+  .titre .soustitre { font-size: 17px; margin-top: 2px; padding-bottom: 6px; }
+  .titre .pitch { font-size: 14px; line-height: 1.35; }
+  .sol { gap: 4px; }
+  .alerte-sauvegarde { font-size: 12.5px; max-width: 560px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hyphe.libre, .hyphe.rameau, .spore { animation: none; }
+  .spore { opacity: 0.8; }
+}
+/* Téléphone : les notes se posent au-dessus de la bande des onglets. */
+@media (max-width: 899px) {
+  .toasts { bottom: 84px; }
+}

@@ -82,7 +82,7 @@ for (const taille of TELEPHONES) {
     expect(b.x, 'bouton dans l’écran').toBeGreaterThanOrEqual(0);
     expect(b.x + b.width).toBeLessThanOrEqual(taille.width);
     await expect(page.locator('.titre button')).toHaveCount(1);
-    await expect(entrer).toHaveText('Entrer dans le sous-bois');
+    await expect(entrer).toHaveText('Ensemencer le sous-bois');
     const texteTitre = (await page.locator('.titre').innerText()).replace(/\s+/g, ' ');
     expect(texteTitre).not.toMatch(/présente|studio/i);
     expect(texteTitre.length, 'pas de mur de texte à l’accueil').toBeLessThan(160);
@@ -153,7 +153,7 @@ for (const taille of TELEPHONES) {
     // Au retour, le bouton propose de reprendre et la main ne revient pas.
     expect(await sonde(page, (k) => k.session.sauver())).toBe(true);
     await page.reload();
-    await expect(page.getByTestId('entrer')).toHaveText('Reprendre ma forêt');
+    await expect(page.getByTestId('entrer')).toHaveText('Reprendre ma culture');
     await page.getByTestId('entrer').tap();
     await expect(page.locator('.titre')).toHaveCount(0);
     await expect(page.getByTestId('main-fantome')).toBeHidden();
